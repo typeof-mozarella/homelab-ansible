@@ -1,0 +1,5 @@
+# Top-level tools. requirements.txt is the full hash-pinned lock (wheels only):
+#   pip install --require-hashes --no-deps --only-binary=:all: -r requirements.txt
+ansible-core==2.18.9
+ansible-lint==25.8.2
+yamllint==1.37.1
