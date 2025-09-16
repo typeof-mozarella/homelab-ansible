@@ -1,0 +1,13 @@
+---
+base_packages:
+  - ca-certificates
+  - curl
+  - gnupg
+  - htop
+  - jq
+  - less
+  - rsync
+  - tmux
+  - vim-tiny
+
+base_extra_packages: []

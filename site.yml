@@ -1,0 +1,6 @@
+---
+- name: Homelab base
+  hosts: homelab
+  become: true
+  roles:
+    - base
