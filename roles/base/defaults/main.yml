@@ -15,3 +15,11 @@ base_extra_packages: []
 base_timezone: Europe/Prague
 base_chrony_pools:
   - 2.debian.pool.ntp.org
+
+base_unattended_origins:
+  - "origin=Debian,codename=${distro_codename},label=Debian"
+  - "origin=Debian,codename=${distro_codename}-security,label=Debian-Security"
+  - "origin=Debian,codename=${distro_codename},label=Debian-Security"
+base_unattended_reboot: false
+base_unattended_reboot_time: "04:30"
+base_unattended_mail: ""

@@ -4,3 +4,6 @@
 
 - name: Time
   ansible.builtin.import_tasks: time.yml
+
+- name: Unattended upgrades
+  ansible.builtin.import_tasks: unattended.yml
