@@ -11,3 +11,7 @@ base_packages:
   - vim-tiny
 
 base_extra_packages: []
+
+base_timezone: Europe/Prague
+base_chrony_pools:
+  - 2.debian.pool.ntp.org
