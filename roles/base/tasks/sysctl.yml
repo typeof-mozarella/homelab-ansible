@@ -1,0 +1,9 @@
+---
+# TODO: check which of these docker cares about
+- name: Kernel parameters
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/90-homelab.conf
+    reload: true
+  loop: "{{ base_sysctl | dict2items }}"
