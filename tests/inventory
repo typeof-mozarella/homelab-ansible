@@ -1,0 +1,3 @@
+# The throwaway test container is the target, everything runs locally as root.
+[homelab]
+testhost ansible_connection=local

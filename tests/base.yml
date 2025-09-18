@@ -1,0 +1,5 @@
+---
+- name: Converge base
+  hosts: all
+  roles:
+    - role: base
