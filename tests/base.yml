@@ -6,3 +6,48 @@
   hosts: all
   roles:
     - role: base
+
+- name: Verify base
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Dump apt config
+      ansible.builtin.command: apt-config dump
+      register: base_apt_config
+      changed_when: false
+
+    - name: Unattended-upgrades picked up the overrides
+      ansible.builtin.assert:
+        that:
+          - "'APT::Periodic::Unattended-Upgrade \"1\";' in base_apt_config.stdout"
+          - "'Unattended-Upgrade::Automatic-Reboot \"false\";' in base_apt_config.stdout"
+          - "'Unattended-Upgrade::Remove-Unused-Dependencies \"true\";' in base_apt_config.stdout"
+
+    - name: Read timezone
+      ansible.builtin.command: cat /etc/timezone
+      register: base_tz
+      changed_when: false
+
+    - name: Timezone is set
+      ansible.builtin.assert:
+        that: base_tz.stdout == 'Europe/Prague'
+
+    - name: Chrony config parses
+      ansible.builtin.command: chronyd -p
+      register: base_chrony
+      changed_when: false
+
+    - name: Chrony uses the debian pool
+      ansible.builtin.assert:
+        that: "'pool 2.debian.pool.ntp.org iburst' in base_chrony.stdout"
+
+    - name: Read sysctl drop-in
+      ansible.builtin.slurp:
+        src: /etc/sysctl.d/90-homelab.conf
+      register: base_sysctl_file
+
+    - name: Sysctl drop-in has our settings
+      ansible.builtin.assert:
+        that:
+          - "'vm.swappiness=10' in (base_sysctl_file.content | b64decode)"
+          - "'kernel.dmesg_restrict=1' in (base_sysctl_file.content | b64decode)"
