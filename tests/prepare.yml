@@ -1,0 +1,23 @@
+---
+# What molecule's prepare step would do: make a bare container look enough like a server.
+- name: Prepare test container
+  hosts: all
+  gather_facts: false
+  tasks:
+    # The image ships with empty apt lists whose mtime is recent, so
+    # cache_valid_time in the roles thinks the cache is fresh. Force it.
+    - name: Refresh apt cache
+      ansible.builtin.apt:
+        update_cache: true
+      changed_when: false
+
+    # No init system in here, keep maintainer scripts from trying to start daemons.
+    - name: Forbid service starts from dpkg
+      ansible.builtin.copy:
+        dest: /usr/sbin/policy-rc.d
+        content: |
+          #!/bin/sh
+          exit 101
+        owner: root
+        group: root
+        mode: "0755"

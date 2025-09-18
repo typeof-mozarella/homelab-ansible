@@ -16,3 +16,10 @@
     group: root
     mode: "0644"
   notify: Restart chrony
+
+- name: Enable chrony
+  ansible.builtin.service:
+    name: chrony
+    enabled: true
+    state: started
+  when: base_manage_services

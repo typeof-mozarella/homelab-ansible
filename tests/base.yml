@@ -1,4 +1,7 @@
 ---
+- name: Prepare
+  ansible.builtin.import_playbook: prepare.yml
+
 - name: Converge base
   hosts: all
   roles:

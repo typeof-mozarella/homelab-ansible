@@ -3,3 +3,4 @@
   ansible.builtin.service:
     name: chrony
     state: restarted
+  when: base_manage_services

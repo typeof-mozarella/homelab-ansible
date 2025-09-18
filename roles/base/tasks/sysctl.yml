@@ -5,5 +5,5 @@
     name: "{{ item.key }}"
     value: "{{ item.value }}"
     sysctl_file: /etc/sysctl.d/90-homelab.conf
-    reload: true
+    reload: "{{ base_sysctl_apply }}"
   loop: "{{ base_sysctl | dict2items }}"

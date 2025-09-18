@@ -6,11 +6,16 @@ base_packages:
   - htop
   - jq
   - less
+  - procps
   - rsync
   - tmux
   - vim-tiny
 
 base_extra_packages: []
+
+# Containers (docker, proxmox lxc) have no systemd and a read-only /proc/sys.
+base_manage_services: "{{ ansible_facts['service_mgr'] == 'systemd' }}"
+base_sysctl_apply: "{{ 'container' not in ansible_facts['virtualization_tech_guest'] }}"
 
 base_timezone: Europe/Prague
 base_chrony_pools:
