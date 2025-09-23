@@ -1,0 +1,16 @@
+---
+- name: Prepare
+  ansible.builtin.import_playbook: prepare.yml
+
+- name: Converge users
+  hosts: all
+  vars:
+    users_list:
+      - name: alice
+        groups: [sudo]
+        authorized_keys:
+          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOeSk++I75A66ekYyCZ2I3v91z3DBYW04OK/k4jgp9HU test@container
+      - name: bob
+        shell: /bin/sh
+  roles:
+    - role: users

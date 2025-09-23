@@ -1,0 +1,14 @@
+---
+# - name: ops
+#   comment: Operator
+#   shell: /bin/bash
+#   groups: [sudo]
+#   password: "{{ vault_ops_password_hash }}"   # optional, sha512 crypt
+#   authorized_keys:
+#     - ssh-ed25519 AAAA... ops@laptop
+users_list: []
+
+# Members of this group may log in over ssh (see the sshd role).
+users_ssh_group: sshusers
+
+users_sudo_nopasswd: false

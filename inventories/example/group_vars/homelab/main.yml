@@ -1,2 +1,11 @@
 ---
 ansible_user: ops
+
+users_list:
+  - name: ops
+    comment: Operator
+    groups: [sudo]
+    authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJXZ8pFFPtPGa48W4oBSGI5HUhGjxoJfsMpC9YtDM/je ops@laptop
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIELQYyj+6LVTbQznS9fPWgotb7tyL/GIxsOr+00bLpDk ops@phone
+users_sudo_nopasswd: true

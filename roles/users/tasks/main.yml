@@ -1,0 +1,44 @@
+---
+- name: Install sudo
+  ansible.builtin.apt:
+    name: sudo
+    state: present
+
+- name: Ssh login group
+  ansible.builtin.group:
+    name: "{{ users_ssh_group }}"
+    system: true
+    state: present
+
+- name: Create users
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    comment: "{{ item.comment | default(omit) }}"
+    shell: "{{ item.shell | default('/bin/bash') }}"
+    groups: "{{ (item.groups | default([])) + [users_ssh_group] }}"
+    append: true
+    password: "{{ item.password | default(omit) }}"
+    update_password: on_create
+    state: present
+  loop: "{{ users_list }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Authorized keys
+  ansible.posix.authorized_key:
+    user: "{{ item.name }}"
+    key: "{{ item.authorized_keys | join('\n') }}"
+    exclusive: true
+  loop: "{{ users_list }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.authorized_keys | default([]) | length > 0
+
+- name: Sudoers drop-in
+  ansible.builtin.template:
+    src: sudoers.j2
+    dest: /etc/sudoers.d/90-homelab
+    owner: root
+    group: root
+    mode: "0440"
+    validate: visudo -cf %s

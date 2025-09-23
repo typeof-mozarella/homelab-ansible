@@ -1,0 +1,7 @@
+# {{ ansible_managed }}
+{% if users_sudo_nopasswd %}
+%sudo ALL=(ALL:ALL) NOPASSWD: ALL
+{% else %}
+%sudo ALL=(ALL:ALL) ALL
+{% endif %}
+Defaults:%sudo timestamp_timeout=15
