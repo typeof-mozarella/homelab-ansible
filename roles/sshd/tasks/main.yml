@@ -4,6 +4,15 @@
     name: openssh-server
     state: present
 
+# sshd -t refuses to run without it; normally created by the service unit.
+- name: Privilege separation directory
+  ansible.builtin.file:
+    path: /run/sshd
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
 - name: Hardening drop-in
   ansible.builtin.template:
     src: 10-homelab.conf.j2
@@ -11,4 +20,5 @@
     owner: root
     group: root
     mode: "0644"
+    validate: /usr/sbin/sshd -t -f %s
   notify: Restart ssh
