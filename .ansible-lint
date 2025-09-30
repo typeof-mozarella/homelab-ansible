@@ -1,0 +1,7 @@
+---
+profile: production
+# collections come from requirements.yml / the toolchain image, don't let lint fetch them
+offline: true
+exclude_paths:
+  - .ansible/
+  - .github/
