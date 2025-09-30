@@ -14,3 +14,42 @@
         shell: /bin/sh
   roles:
     - role: users
+
+- name: Verify users
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Look up accounts
+      ansible.builtin.getent:
+        database: passwd
+
+    - name: Accounts exist with the right shells
+      ansible.builtin.assert:
+        that:
+          - getent_passwd.alice[5] == '/bin/bash'
+          - getent_passwd.bob[5] == '/bin/sh'
+
+    - name: Look up groups
+      ansible.builtin.getent:
+        database: group
+
+    - name: Group membership
+      ansible.builtin.assert:
+        that:
+          - "'alice' in getent_group.sudo[2].split(',')"
+          - "'alice' in getent_group.sshusers[2].split(',')"
+          - "'bob' in getent_group.sshusers[2].split(',')"
+          - "'bob' not in getent_group.sudo[2].split(',')"
+
+    - name: Read alice's authorized_keys
+      ansible.builtin.slurp:
+        src: /home/alice/.ssh/authorized_keys
+      register: users_alice_keys
+
+    - name: Key is in place
+      ansible.builtin.assert:
+        that: "'test@container' in (users_alice_keys.content | b64decode)"
+
+    - name: Sudoers parses
+      ansible.builtin.command: visudo -c
+      changed_when: false

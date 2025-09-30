@@ -1,0 +1,30 @@
+---
+- name: Prepare
+  ansible.builtin.import_playbook: prepare.yml
+
+- name: Converge sshd
+  hosts: all
+  vars:
+    sshd_port: 2222
+    sshd_allow_groups: [sshusers]
+  roles:
+    - role: sshd
+
+- name: Verify sshd
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Effective sshd config
+      ansible.builtin.command: /usr/sbin/sshd -T
+      register: sshd_effective
+      changed_when: false
+
+    - name: Drop-in wins over the stock config
+      ansible.builtin.assert:
+        that:
+          - "'port 2222' in sshd_effective.stdout_lines"
+          - "'permitrootlogin no' in sshd_effective.stdout_lines"
+          - "'passwordauthentication no' in sshd_effective.stdout_lines"
+          - "'kbdinteractiveauthentication no' in sshd_effective.stdout_lines"
+          - "'allowgroups sshusers' in sshd_effective.stdout_lines"
+          - "'x11forwarding no' in sshd_effective.stdout_lines"
