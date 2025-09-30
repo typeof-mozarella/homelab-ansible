@@ -17,7 +17,7 @@ base_extra_packages: []
 base_manage_services: "{{ ansible_facts['service_mgr'] == 'systemd' }}"
 base_sysctl_apply: "{{ 'container' not in ansible_facts['virtualization_tech_guest'] }}"
 
-base_timezone: Europe/Prague
+base_timezone: Etc/UTC
 base_chrony_pools:
   - 2.debian.pool.ntp.org
 

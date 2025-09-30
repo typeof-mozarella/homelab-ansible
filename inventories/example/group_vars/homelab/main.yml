@@ -1,6 +1,8 @@
 ---
 ansible_user: ops
 
+base_timezone: Europe/Prague
+
 users_list:
   - name: ops
     comment: Operator

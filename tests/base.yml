@@ -30,7 +30,7 @@
 
     - name: Timezone is set
       ansible.builtin.assert:
-        that: base_tz.stdout == 'Europe/Prague'
+        that: base_tz.stdout == 'Etc/UTC'
 
     - name: Chrony config parses
       ansible.builtin.command: chronyd -p
