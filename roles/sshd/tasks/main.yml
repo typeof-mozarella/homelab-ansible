@@ -4,17 +4,11 @@
     name: openssh-server
     state: present
 
-- name: Harden sshd_config
-  ansible.builtin.lineinfile:
-    path: /etc/ssh/sshd_config
-    regexp: "^#?{{ item.key }} "
-    line: "{{ item.key }} {{ item.value }}"
-  loop: "{{ sshd_options | dict2items }}"
-  notify: Restart ssh
-
-- name: Port
-  ansible.builtin.lineinfile:
-    path: /etc/ssh/sshd_config
-    regexp: "^#?Port "
-    line: "Port {{ sshd_port }}"
+- name: Hardening drop-in
+  ansible.builtin.template:
+    src: 10-homelab.conf.j2
+    dest: /etc/ssh/sshd_config.d/10-homelab.conf
+    owner: root
+    group: root
+    mode: "0644"
   notify: Restart ssh

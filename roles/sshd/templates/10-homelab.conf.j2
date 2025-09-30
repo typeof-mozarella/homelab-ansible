@@ -1,0 +1,31 @@
+# {{ ansible_managed }}
+#
+# sshd keeps the first value it sees for a keyword, and Debian's sshd_config
+# includes sshd_config.d/*.conf at the very top. So this file wins over the
+# main config, and it has to sort before 50-cloud-init.conf on VPS images.
+
+Port {{ sshd_port }}
+{% for addr in sshd_listen_addresses %}
+ListenAddress {{ addr }}
+{% endfor %}
+
+PermitRootLogin {{ sshd_permit_root_login }}
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+AuthenticationMethods publickey
+MaxAuthTries {{ sshd_max_auth_tries }}
+LoginGraceTime 30
+{% if sshd_allow_groups | length > 0 %}
+AllowGroups {{ sshd_allow_groups | join(' ') }}
+{% endif %}
+
+X11Forwarding no
+AllowAgentForwarding no
+AllowTcpForwarding {{ sshd_allow_tcp_forwarding | ternary('yes', 'no') }}
+ClientAliveInterval 300
+ClientAliveCountMax 2
+
+KexAlgorithms {{ sshd_kex_algorithms | join(',') }}
+Ciphers {{ sshd_ciphers | join(',') }}
+MACs {{ sshd_macs | join(',') }}

@@ -1,8 +1,26 @@
 ---
 sshd_port: 22
-sshd_options:
-  PermitRootLogin: "no"
-  PasswordAuthentication: "no"
-  KbdInteractiveAuthentication: "no"
-  X11Forwarding: "no"
-  MaxAuthTries: "3"
+sshd_listen_addresses: []
+sshd_permit_root_login: "no"
+sshd_max_auth_tries: 3
+sshd_allow_tcp_forwarding: false
+# Empty means anyone with a valid key may log in.
+sshd_allow_groups: []
+
+sshd_kex_algorithms:
+  - sntrup761x25519-sha512@openssh.com
+  - curve25519-sha256
+  - curve25519-sha256@libssh.org
+  - diffie-hellman-group16-sha512
+  - diffie-hellman-group18-sha512
+sshd_ciphers:
+  - chacha20-poly1305@openssh.com
+  - aes256-gcm@openssh.com
+  - aes128-gcm@openssh.com
+  - aes256-ctr
+  - aes192-ctr
+  - aes128-ctr
+sshd_macs:
+  - hmac-sha2-512-etm@openssh.com
+  - hmac-sha2-256-etm@openssh.com
+  - umac-128-etm@openssh.com
