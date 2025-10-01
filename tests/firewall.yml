@@ -34,3 +34,17 @@
           - "'udp dport { 51820 } accept' in conf"
           - "'elements = { 192.168.1.0/24, 10.8.0.0/24 }' in conf"
           - "'ip saddr @lan_v4 tcp dport 9100 accept' in conf"
+
+    # nft -c can't talk to the kernel in here. With "flush ruleset" in front it
+    # skips the cache, parses and evaluates the whole file and only then fails
+    # at the commit with EPERM, so any other error is a real one.
+    - name: Check ruleset with nft
+      ansible.builtin.shell: |
+        { echo 'flush ruleset'; cat /etc/nftables.conf; } > /tmp/nft-check.conf
+        nft -c -f /tmp/nft-check.conf
+      register: firewall_nft_check
+      changed_when: false
+      failed_when: >-
+        firewall_nft_check.rc != 0 and
+        (firewall_nft_check.stderr_lines | select('search', 'Error:')
+         | reject('search', 'Operation not permitted') | list | length > 0)
