@@ -4,6 +4,11 @@ firewall_allowed_tcp_ports: []
 firewall_allowed_udp_ports: []
 firewall_allow_icmp: true
 
+# Networks that may reach the lan_* ports (smb, metrics, ...), v4 and v6 mixed.
+firewall_lan_networks: []
+firewall_lan_tcp_ports: []
+firewall_lan_udp_ports: []
+
 # nft -c still needs CAP_NET_ADMIN, which unprivileged containers don't have.
 firewall_validate: true
 firewall_manage_service: "{{ ansible_facts['service_mgr'] == 'systemd' }}"

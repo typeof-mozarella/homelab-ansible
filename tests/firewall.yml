@@ -9,6 +9,8 @@
     firewall_ssh_port: 2222
     firewall_allowed_tcp_ports: [80, 443]
     firewall_allowed_udp_ports: [51820]
+    firewall_lan_networks: [192.168.1.0/24, 10.8.0.0/24]
+    firewall_lan_tcp_ports: [445, 9100]
   roles:
     - role: firewall
 
@@ -30,3 +32,5 @@
           - "'tcp dport 2222 accept' in conf"
           - "'tcp dport { 80, 443 } accept' in conf"
           - "'udp dport { 51820 } accept' in conf"
+          - "'elements = { 192.168.1.0/24, 10.8.0.0/24 }' in conf"
+          - "'ip saddr @lan_v4 tcp dport 9100 accept' in conf"

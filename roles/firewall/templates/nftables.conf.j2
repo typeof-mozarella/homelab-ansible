@@ -3,7 +3,21 @@
 
 flush ruleset
 
+{% set lan_v6 = firewall_lan_networks | select('search', ':') | list %}
+{% set lan_v4 = firewall_lan_networks | reject('search', ':') | list %}
 table inet filter {
+	set lan_v4 {
+		type ipv4_addr
+		flags interval
+		elements = { {{ lan_v4 | join(', ') }} }
+	}
+
+	set lan_v6 {
+		type ipv6_addr
+		flags interval
+		elements = { {{ lan_v6 | join(', ') }} }
+	}
+
 	chain input {
 		type filter hook input priority filter; policy drop;
 
@@ -24,6 +38,14 @@ table inet filter {
 {% if firewall_allowed_udp_ports | length > 0 %}
 		udp dport { {{ firewall_allowed_udp_ports | join(', ') }} } accept
 {% endif %}
+{% for port in firewall_lan_tcp_ports %}
+		ip saddr @lan_v4 tcp dport {{ port }} accept
+		ip6 saddr @lan_v6 tcp dport {{ port }} accept
+{% endfor %}
+{% for port in firewall_lan_udp_ports %}
+		ip saddr @lan_v4 udp dport {{ port }} accept
+		ip6 saddr @lan_v6 udp dport {{ port }} accept
+{% endfor %}
 	}
 
 	chain forward {
