@@ -1,0 +1,32 @@
+---
+- name: Prepare
+  ansible.builtin.import_playbook: prepare.yml
+
+- name: Converge firewall
+  hosts: all
+  vars:
+    firewall_validate: false
+    firewall_ssh_port: 2222
+    firewall_allowed_tcp_ports: [80, 443]
+    firewall_allowed_udp_ports: [51820]
+  roles:
+    - role: firewall
+
+- name: Verify firewall
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read ruleset
+      ansible.builtin.slurp:
+        src: /etc/nftables.conf
+      register: firewall_conf
+
+    - name: Ruleset has the expected rules
+      vars:
+        conf: "{{ firewall_conf.content | b64decode }}"
+      ansible.builtin.assert:
+        that:
+          - "'policy drop;' in conf"
+          - "'tcp dport 2222 accept' in conf"
+          - "'tcp dport { 80, 443 } accept' in conf"
+          - "'udp dport { 51820 } accept' in conf"

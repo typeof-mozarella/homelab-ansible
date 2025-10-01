@@ -11,7 +11,7 @@
     owner: root
     group: root
     mode: "0755"
-    validate: nft -c -f %s
+    validate: "{{ firewall_validate | ternary('nft -c -f %s', omit) }}"
   notify: Reload nftables
 
 - name: Enable nftables
@@ -19,4 +19,4 @@
     name: nftables
     enabled: true
     state: started
-  when: ansible_facts['service_mgr'] == 'systemd'
+  when: firewall_manage_service
