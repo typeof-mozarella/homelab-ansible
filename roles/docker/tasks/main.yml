@@ -1,0 +1,48 @@
+---
+- name: Prerequisites
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - gnupg
+    state: present
+
+- name: Keyring directory
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Download docker apt key
+  ansible.builtin.get_url:
+    url: "{{ docker_apt_key_url }}"
+    dest: "{{ docker_apt_key_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Read key fingerprints
+  ansible.builtin.command: gpg --show-keys --with-colons {{ docker_apt_key_path }}
+  register: docker_key_info
+  changed_when: false
+
+# get_url only checks transport, this is what actually pins the key
+- name: Key fingerprint matches the pinned one
+  ansible.builtin.assert:
+    that: docker_apt_key_fingerprint in docker_key_fprs
+    fail_msg: >-
+      {{ docker_apt_key_path }} has fingerprints {{ docker_key_fprs | join(', ') }},
+      expected {{ docker_apt_key_fingerprint }}. Not adding the repo.
+    quiet: true
+  vars:
+    docker_key_fprs: "{{ docker_key_info.stdout_lines | select('match', '^fpr:') | map('split', ':') | map(attribute=9) | list }}"
+
+- name: Docker apt source
+  ansible.builtin.template:
+    src: docker.sources.j2
+    dest: /etc/apt/sources.list.d/docker.sources
+    owner: root
+    group: root
+    mode: "0644"
+  register: docker_apt_source
