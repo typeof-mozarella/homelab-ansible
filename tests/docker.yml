@@ -1,0 +1,40 @@
+---
+- name: Prepare
+  ansible.builtin.import_playbook: prepare.yml
+
+- name: Converge docker
+  hosts: all
+  roles:
+    - role: docker
+
+- name: Verify docker
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Docker cli and compose plugin
+      ansible.builtin.command: "{{ item }}"
+      loop:
+        - docker --version
+        - docker compose version
+        - docker buildx version
+      changed_when: false
+
+    - name: Daemon config validates
+      ansible.builtin.command: dockerd --validate --config-file /etc/docker/daemon.json
+      changed_when: false
+
+    - name: A key with the wrong fingerprint is refused
+      block:
+        - name: Run the role with a bogus fingerprint
+          ansible.builtin.include_role:
+            name: docker
+          vars:
+            docker_apt_key_fingerprint: "0000000000000000000000000000000000000000"
+
+        - name: Should not get here
+          ansible.builtin.fail:
+            msg: role accepted a key with the wrong fingerprint
+      rescue:
+        - name: Refused for the right reason
+          ansible.builtin.assert:
+            that: "'Not adding the repo' in ansible_failed_result.msg"
