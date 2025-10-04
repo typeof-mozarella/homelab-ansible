@@ -11,3 +11,11 @@ users_list:
       - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJXZ8pFFPtPGa48W4oBSGI5HUhGjxoJfsMpC9YtDM/je ops@laptop
       - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIELQYyj+6LVTbQznS9fPWgotb7tyL/GIxsOr+00bLpDk ops@phone
 users_sudo_nopasswd: true
+
+sshd_allow_groups: [sshusers]
+
+firewall_allowed_tcp_ports: [80, 443]
+firewall_lan_networks: [192.168.1.0/24]
+firewall_lan_tcp_ports: [9100]
+
+docker_users: [ops]

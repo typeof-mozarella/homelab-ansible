@@ -1,0 +1,4 @@
+---
+# no lan behind the vps, only wireguard
+firewall_lan_networks: [10.8.0.0/24]
+firewall_allowed_udp_ports: [51820]
