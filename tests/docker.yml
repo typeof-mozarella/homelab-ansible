@@ -4,6 +4,12 @@
 
 - name: Converge docker
   hosts: all
+  vars:
+    docker_users: [carol]
+  pre_tasks:
+    - name: User for the docker group
+      ansible.builtin.user:
+        name: carol
   roles:
     - role: docker
 
@@ -18,6 +24,15 @@
         - docker compose version
         - docker buildx version
       changed_when: false
+
+    - name: Look up groups
+      ansible.builtin.getent:
+        database: group
+        key: docker
+
+    - name: Carol is in the docker group
+      ansible.builtin.assert:
+        that: "'carol' in getent_group.docker[2].split(',')"
 
     - name: Daemon config validates
       ansible.builtin.command: dockerd --validate --config-file /etc/docker/daemon.json

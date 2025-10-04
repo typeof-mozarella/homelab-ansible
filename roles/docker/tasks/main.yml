@@ -1,4 +1,16 @@
 ---
+# The debian packages fight with docker-ce over the same files.
+- name: Remove distro docker packages
+  ansible.builtin.apt:
+    name:
+      - docker.io
+      - docker-doc
+      - docker-compose
+      - podman-docker
+      - containerd
+      - runc
+    state: absent
+
 - name: Prerequisites
   ansible.builtin.apt:
     name:
