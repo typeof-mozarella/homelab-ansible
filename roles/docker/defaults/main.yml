@@ -19,4 +19,7 @@ docker_daemon_options:
     max-size: 10m
   live-restore: true
 
+# Added to the docker group. That is root-equivalent, keep the list short.
+docker_users: []
+
 docker_manage_service: "{{ ansible_facts['service_mgr'] == 'systemd' }}"

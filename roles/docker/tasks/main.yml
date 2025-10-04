@@ -69,3 +69,10 @@
     enabled: true
     state: started
   when: docker_manage_service
+
+- name: Docker group members
+  ansible.builtin.user:
+    name: "{{ item }}"
+    groups: docker
+    append: true
+  loop: "{{ docker_users }}"
