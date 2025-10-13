@@ -1,0 +1,11 @@
+---
+galaxy_info:
+  author: typeof-mozarella
+  description: Caddy from the official apt repo, reverse proxy for the homelab
+  license: MIT
+  min_ansible_version: "2.16"
+  platforms:
+    - name: Debian
+      versions:
+        - bookworm
+dependencies: []

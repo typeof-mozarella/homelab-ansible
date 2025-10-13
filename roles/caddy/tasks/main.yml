@@ -1,0 +1,47 @@
+---
+- name: Prerequisites
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - gnupg
+    state: present
+
+- name: Keyring directory
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Download caddy apt key
+  ansible.builtin.get_url:
+    url: "{{ caddy_apt_key_url }}"
+    dest: "{{ caddy_apt_key_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Read key fingerprints
+  ansible.builtin.command: gpg --show-keys --with-colons {{ caddy_apt_key_path }}
+  register: caddy_key_info
+  changed_when: false
+
+- name: Key fingerprint matches the pinned one
+  ansible.builtin.assert:
+    that: caddy_apt_key_fingerprint in caddy_key_fprs
+    fail_msg: >-
+      {{ caddy_apt_key_path }} has fingerprints {{ caddy_key_fprs | join(', ') }},
+      expected {{ caddy_apt_key_fingerprint }}. Not adding the repo.
+    quiet: true
+  vars:
+    caddy_key_fprs: "{{ caddy_key_info.stdout_lines | select('match', '^fpr:') | map('split', ':') | map(attribute=9) | list }}"
+
+- name: Caddy apt source
+  ansible.builtin.template:
+    src: caddy.sources.j2
+    dest: /etc/apt/sources.list.d/caddy-stable.sources
+    owner: root
+    group: root
+    mode: "0644"
+  register: caddy_apt_source

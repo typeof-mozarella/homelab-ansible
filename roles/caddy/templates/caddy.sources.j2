@@ -1,0 +1,6 @@
+# {{ ansible_managed }}
+Types: deb
+URIs: {{ caddy_apt_repo_url }}
+Suites: any-version
+Components: main
+Signed-By: {{ caddy_apt_key_path }}
