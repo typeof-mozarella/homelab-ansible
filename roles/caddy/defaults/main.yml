@@ -4,3 +4,5 @@ caddy_apt_key_url: https://dl.cloudsmith.io/public/caddy/stable/gpg.key
 # Caddy Web Server <contact@caddyserver.com>
 caddy_apt_key_fingerprint: 65760C51EDEA2017CEA2CA15155B6D79CA56EA34
 caddy_apt_key_path: /etc/apt/keyrings/caddy-stable.asc
+
+caddy_manage_service: "{{ ansible_facts['service_mgr'] == 'systemd' }}"

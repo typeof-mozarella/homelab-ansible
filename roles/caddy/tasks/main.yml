@@ -45,3 +45,16 @@
     group: root
     mode: "0644"
   register: caddy_apt_source
+
+- name: Install caddy
+  ansible.builtin.apt:
+    name: caddy
+    state: present
+    update_cache: "{{ caddy_apt_source.changed }}"
+
+- name: Enable caddy
+  ansible.builtin.service:
+    name: caddy
+    enabled: true
+    state: started
+  when: caddy_manage_service

@@ -1,0 +1,16 @@
+---
+- name: Prepare
+  ansible.builtin.import_playbook: prepare.yml
+
+- name: Converge caddy
+  hosts: all
+  roles:
+    - role: caddy
+
+- name: Verify caddy
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Caddy runs
+      ansible.builtin.command: caddy version
+      changed_when: false
