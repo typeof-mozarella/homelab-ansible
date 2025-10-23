@@ -1,0 +1,19 @@
+# {{ ansible_managed }}
+{
+{% if caddy_email %}
+	email {{ caddy_email }}
+{% endif %}
+	admin localhost:2019
+}
+
+{% for site in caddy_sites %}
+{{ site.address }} {
+{% if site.tls_internal | default(false) %}
+	tls internal
+{% endif %}
+	encode zstd gzip
+	reverse_proxy {{ site.upstream }}
+}
+
+{% endfor %}
+{{ caddy_extra_config }}

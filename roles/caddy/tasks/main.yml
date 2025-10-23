@@ -52,6 +52,15 @@
     state: present
     update_cache: "{{ caddy_apt_source.changed }}"
 
+- name: Caddyfile
+  ansible.builtin.template:
+    src: Caddyfile.j2
+    dest: /etc/caddy/Caddyfile
+    owner: root
+    group: caddy
+    mode: "0640"
+  notify: Reload caddy
+
 - name: Enable caddy
   ansible.builtin.service:
     name: caddy
