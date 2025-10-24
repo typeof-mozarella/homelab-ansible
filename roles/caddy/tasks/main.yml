@@ -59,6 +59,7 @@
     owner: root
     group: caddy
     mode: "0640"
+    validate: caddy validate --adapter caddyfile --config %s
   notify: Reload caddy
 
 - name: Enable caddy

@@ -12,9 +12,11 @@
     - role: firewall
       tags: [firewall]
 
-- name: Docker host
+- name: Services
   hosts: homelab
   become: true
   roles:
     - role: docker
       tags: [docker]
+    - role: caddy
+      tags: [caddy]

@@ -4,6 +4,14 @@
 
 - name: Converge caddy
   hosts: all
+  vars:
+    caddy_email: admin@home.example
+    caddy_sites:
+      - address: grafana.home.example
+        upstream: 127.0.0.1:3000
+        tls_internal: true
+      - address: files.home.example
+        upstream: 127.0.0.1:8080
   roles:
     - role: caddy
 
@@ -14,3 +22,23 @@
     - name: Caddy runs
       ansible.builtin.command: caddy version
       changed_when: false
+
+    - name: Rendered Caddyfile validates
+      ansible.builtin.command: caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile
+      changed_when: false
+
+    - name: Adapt to json
+      ansible.builtin.command: caddy adapt --adapter caddyfile --config /etc/caddy/Caddyfile
+      register: caddy_json
+      changed_when: false
+
+    - name: Both sites are routed
+      vars:
+        caddy_hosts: >-
+          {{ (caddy_json.stdout | from_json).apps.http.servers.values()
+             | map(attribute='routes') | flatten | selectattr('match', 'defined')
+             | map(attribute='match') | flatten | map(attribute='host') | flatten | list }}
+      ansible.builtin.assert:
+        that:
+          - "'grafana.home.example' in caddy_hosts"
+          - "'files.home.example' in caddy_hosts"
