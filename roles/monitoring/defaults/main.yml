@@ -1,0 +1,7 @@
+---
+monitoring_node_exporter_version: 1.9.1
+# sha256 of node_exporter-<version>.linux-amd64.tar.gz, from the release's sha256sums.txt
+monitoring_node_exporter_sha256: becb950ee80daa8ae7331d77966d94a611af79ad0d3307380907e0ec08f5b4e8
+monitoring_node_exporter_url: >-
+  https://github.com/prometheus/node_exporter/releases/download/v{{ monitoring_node_exporter_version
+  }}/node_exporter-{{ monitoring_node_exporter_version }}.linux-amd64.tar.gz

@@ -1,0 +1,3 @@
+---
+- name: Node exporter
+  ansible.builtin.import_tasks: node_exporter.yml

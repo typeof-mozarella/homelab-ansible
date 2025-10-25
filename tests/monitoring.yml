@@ -1,0 +1,8 @@
+---
+- name: Prepare
+  ansible.builtin.import_playbook: prepare.yml
+
+- name: Converge monitoring
+  hosts: all
+  roles:
+    - role: monitoring
