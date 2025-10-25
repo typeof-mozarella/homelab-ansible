@@ -6,3 +6,48 @@
   hosts: all
   roles:
     - role: monitoring
+
+- name: Verify monitoring
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Node_exporter binary runs
+      ansible.builtin.command: node_exporter --version
+      register: monitoring_ne_version
+      changed_when: false
+
+    - name: Right version
+      ansible.builtin.assert:
+        that: "'version 1.9.1' in monitoring_ne_version.stdout"
+
+    # only for systemd-analyze, pid 1 is still not systemd
+    - name: Install systemd tools
+      ansible.builtin.apt:
+        name: systemd
+        state: present
+
+    - name: Unit file passes systemd-analyze
+      ansible.builtin.command: systemd-analyze verify /etc/systemd/system/node_exporter.service
+      changed_when: false
+
+    # no systemd in the container, start it by hand and scrape it
+    - name: Start node_exporter in the background
+      ansible.builtin.command: node_exporter --web.listen-address=127.0.0.1:9100
+      async: 120
+      poll: 0
+      changed_when: false
+
+    - name: Scrape /metrics
+      ansible.builtin.uri:
+        url: http://127.0.0.1:9100/metrics
+        return_content: true
+      register: monitoring_metrics
+      retries: 10
+      delay: 1
+      until: monitoring_metrics.status == 200
+
+    - name: Metrics look like node_exporter
+      ansible.builtin.assert:
+        that:
+          - "'node_exporter_build_info' in monitoring_metrics.content"
+          - "'node_load1' in monitoring_metrics.content"
