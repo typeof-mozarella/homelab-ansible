@@ -9,5 +9,7 @@ monitoring_node_exporter_url: >-
 monitoring_node_exporter_listen_address: "0.0.0.0:9100"
 monitoring_node_exporter_collectors:
   - systemd
+# *.prom files in here get exported, TODO: backup job should write its status here
+monitoring_node_exporter_textfile_dir: /var/lib/node_exporter/textfile
 
 monitoring_manage_services: "{{ ansible_facts['service_mgr'] == 'systemd' }}"

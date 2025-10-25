@@ -9,7 +9,8 @@ After=network-online.target
 User=node_exporter
 Group=node_exporter
 ExecStart=/usr/local/bin/node_exporter \
-    --web.listen-address={{ monitoring_node_exporter_listen_address }}{% for c in monitoring_node_exporter_collectors %} \
+    --web.listen-address={{ monitoring_node_exporter_listen_address }} \
+    --collector.textfile.directory={{ monitoring_node_exporter_textfile_dir }}{% for c in monitoring_node_exporter_collectors %} \
     --collector.{{ c }}{% endfor %}
 
 Restart=on-failure
