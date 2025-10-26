@@ -18,7 +18,7 @@
   ansible.builtin.get_url:
     url: "{{ monitoring_node_exporter_url }}"
     dest: "/tmp/node_exporter-{{ monitoring_node_exporter_version }}.tar.gz"
-    checksum: "sha256:{{ monitoring_node_exporter_sha256 }}"
+    checksum: "sha256:{{ monitoring_node_exporter_checksums[monitoring_node_exporter_arch] }}"
     mode: "0644"
 
 - name: Unpack node_exporter
@@ -26,11 +26,11 @@
     src: "/tmp/node_exporter-{{ monitoring_node_exporter_version }}.tar.gz"
     dest: /opt
     remote_src: true
-    creates: "/opt/node_exporter-{{ monitoring_node_exporter_version }}.linux-amd64/node_exporter"
+    creates: "/opt/{{ monitoring_node_exporter_dirname }}/node_exporter"
 
 - name: Link node_exporter binary
   ansible.builtin.file:
-    src: "/opt/node_exporter-{{ monitoring_node_exporter_version }}.linux-amd64/node_exporter"
+    src: "/opt/{{ monitoring_node_exporter_dirname }}/node_exporter"
     dest: /usr/local/bin/node_exporter
     state: link
   notify: Restart node_exporter
