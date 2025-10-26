@@ -20,3 +20,5 @@
       tags: [docker]
     - role: caddy
       tags: [caddy]
+    - role: monitoring
+      tags: [monitoring]
