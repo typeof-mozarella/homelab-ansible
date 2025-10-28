@@ -14,16 +14,25 @@
     group: root
     mode: "0755"
 
+# not /tmp: that gets wiped on reboot and every run after it downloaded again
+- name: Download cache directory
+  ansible.builtin.file:
+    path: /var/cache/node_exporter
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
 - name: Download node_exporter
   ansible.builtin.get_url:
     url: "{{ monitoring_node_exporter_url }}"
-    dest: "/tmp/node_exporter-{{ monitoring_node_exporter_version }}.tar.gz"
+    dest: "/var/cache/node_exporter/{{ monitoring_node_exporter_dirname }}.tar.gz"
     checksum: "sha256:{{ monitoring_node_exporter_checksums[monitoring_node_exporter_arch] }}"
     mode: "0644"
 
 - name: Unpack node_exporter
   ansible.builtin.unarchive:
-    src: "/tmp/node_exporter-{{ monitoring_node_exporter_version }}.tar.gz"
+    src: "/var/cache/node_exporter/{{ monitoring_node_exporter_dirname }}.tar.gz"
     dest: /opt
     remote_src: true
     creates: "/opt/{{ monitoring_node_exporter_dirname }}/node_exporter"
