@@ -15,4 +15,18 @@ monitoring_node_exporter_collectors:
 # *.prom files in here get exported, TODO: backup job should write its status here
 monitoring_node_exporter_textfile_dir: /var/lib/node_exporter/textfile
 
+# prometheus, alertmanager and grafana via docker compose (needs the docker role)
+monitoring_stack_enabled: true
+monitoring_stack_dir: /opt/monitoring
+monitoring_prometheus_image: prom/prometheus:v3.5.0
+monitoring_alertmanager_image: prom/alertmanager:v0.28.1
+monitoring_grafana_image: grafana/grafana:12.1.1
+
+# published on this address only, put caddy in front of grafana
+monitoring_bind_address: 127.0.0.1
+monitoring_prometheus_port: 9090
+monitoring_alertmanager_port: 9093
+monitoring_grafana_port: 3000
+monitoring_prometheus_retention: 30d
+
 monitoring_manage_services: "{{ ansible_facts['service_mgr'] == 'systemd' }}"

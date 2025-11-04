@@ -4,6 +4,8 @@
 
 - name: Converge monitoring
   hosts: all
+  vars:
+    monitoring_stack_enabled: false  # not ready yet
   roles:
     - role: monitoring
 

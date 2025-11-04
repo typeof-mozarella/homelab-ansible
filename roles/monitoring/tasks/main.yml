@@ -1,3 +1,7 @@
 ---
 - name: Node exporter
   ansible.builtin.import_tasks: node_exporter.yml
+
+- name: Prometheus, alertmanager, grafana
+  ansible.builtin.include_tasks: stack.yml
+  when: monitoring_stack_enabled
