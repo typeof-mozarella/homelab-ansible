@@ -12,6 +12,14 @@
     - alertmanager
     - grafana
 
+- name: Prometheus config
+  ansible.builtin.template:
+    src: prometheus.yml.j2
+    dest: "{{ monitoring_stack_dir }}/prometheus/prometheus.yml"
+    owner: root
+    group: root
+    mode: "0644"
+
 - name: Compose file
   ansible.builtin.template:
     src: compose.yml.j2

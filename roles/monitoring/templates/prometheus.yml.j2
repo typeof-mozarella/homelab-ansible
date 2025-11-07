@@ -1,0 +1,32 @@
+# {{ ansible_managed }}
+global:
+  scrape_interval: {{ monitoring_scrape_interval }}
+  evaluation_interval: {{ monitoring_scrape_interval }}
+  external_labels:
+    host: {{ inventory_hostname }}
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+# relative to this file, works inside the container and for promtool on the host
+rule_files:
+  - rules/*.yml
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: alertmanager
+    static_configs:
+      - targets: ["alertmanager:9093"]
+
+  - job_name: node
+    static_configs:
+      - targets: {{ monitoring_node_targets | to_json }}
+{% if monitoring_extra_scrape_configs | length > 0 %}
+
+{{ monitoring_extra_scrape_configs | to_nice_yaml(indent=2) | indent(2, first=true) }}
+{% endif %}

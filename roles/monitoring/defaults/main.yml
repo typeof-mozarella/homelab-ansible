@@ -28,5 +28,12 @@ monitoring_prometheus_port: 9090
 monitoring_alertmanager_port: 9093
 monitoring_grafana_port: 3000
 monitoring_prometheus_retention: 30d
+monitoring_scrape_interval: 30s
+
+# node_exporter on the docker host itself is reached through host-gateway
+monitoring_node_targets:
+  - host.docker.internal:9100
+# more scrape_configs entries, rendered as yaml
+monitoring_extra_scrape_configs: []
 
 monitoring_manage_services: "{{ ansible_facts['service_mgr'] == 'systemd' }}"

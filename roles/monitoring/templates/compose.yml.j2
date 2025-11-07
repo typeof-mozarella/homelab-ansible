@@ -14,6 +14,8 @@ services:
       - prometheus-data:/prometheus
     ports:
       - "{{ monitoring_bind_address }}:{{ monitoring_prometheus_port }}:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
   alertmanager:
     image: {{ monitoring_alertmanager_image }}
