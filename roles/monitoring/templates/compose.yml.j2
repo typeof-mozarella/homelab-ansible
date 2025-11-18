@@ -20,6 +20,9 @@ services:
   alertmanager:
     image: {{ monitoring_alertmanager_image }}
     restart: unless-stopped
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
     volumes:
       - ./alertmanager:/etc/alertmanager:ro
       - alertmanager-data:/alertmanager

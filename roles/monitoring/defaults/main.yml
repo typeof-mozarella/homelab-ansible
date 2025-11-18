@@ -36,4 +36,17 @@ monitoring_node_targets:
 # more scrape_configs entries, rendered as yaml
 monitoring_extra_scrape_configs: []
 
+# Alertmanager receivers in alertmanager's own format. Secrets (smtp password,
+# webhook tokens) belong in the vault. Without receivers alerts go nowhere.
+#   - name: mail
+#     email_configs:
+#       - to: ops@home.example
+#         from: alertmanager@home.example
+#         smarthost: smtp.home.example:587
+#         auth_username: alertmanager@home.example
+#         auth_password: "{{ vault_smtp_password }}"
+monitoring_alertmanager_receivers: []
+monitoring_alertmanager_default_receiver: "{{ monitoring_alertmanager_receivers[0].name | default('blackhole') }}"
+monitoring_alertmanager_repeat_interval: 4h
+
 monitoring_manage_services: "{{ ansible_facts['service_mgr'] == 'systemd' }}"

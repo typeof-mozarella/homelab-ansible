@@ -1,0 +1,13 @@
+# {{ ansible_managed }}
+route:
+  receiver: {{ monitoring_alertmanager_default_receiver | to_json }}
+  group_by: [alertname, instance]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: {{ monitoring_alertmanager_repeat_interval }}
+
+receivers:
+  - name: blackhole
+{% if monitoring_alertmanager_receivers | length > 0 %}
+{{ monitoring_alertmanager_receivers | to_nice_yaml(indent=2) | indent(2, first=true) }}
+{% endif %}
