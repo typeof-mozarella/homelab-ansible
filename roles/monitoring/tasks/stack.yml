@@ -29,9 +29,10 @@
     group: root
     mode: "0644"
 
+# plain copy, the rules are full of {{ $labels }} that jinja would choke on
 - name: Alert rules
-  ansible.builtin.template:
-    src: rules/node.yml.j2
+  ansible.builtin.copy:
+    src: rules/node.yml
     dest: "{{ monitoring_stack_dir }}/prometheus/rules/node.yml"
     owner: root
     group: root

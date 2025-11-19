@@ -5,7 +5,7 @@
 - name: Converge monitoring
   hosts: all
   vars:
-    monitoring_stack_enabled: false  # not ready yet
+    monitoring_grafana_admin_password: not-a-real-password
   roles:
     - role: monitoring
 
