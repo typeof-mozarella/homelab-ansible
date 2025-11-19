@@ -36,6 +36,11 @@ monitoring_node_targets:
 # more scrape_configs entries, rendered as yaml
 monitoring_extra_scrape_configs: []
 
+monitoring_grafana_admin_user: admin
+# Only used when grafana creates its database, changing it later does nothing.
+monitoring_grafana_admin_password: ""
+monitoring_grafana_root_url: ""
+
 # Alertmanager receivers in alertmanager's own format. Secrets (smtp password,
 # webhook tokens) belong in the vault. Without receivers alerts go nowhere.
 #   - name: mail

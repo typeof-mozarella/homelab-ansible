@@ -32,8 +32,12 @@ services:
   grafana:
     image: {{ monitoring_grafana_image }}
     restart: unless-stopped
+    env_file: ./grafana/grafana.env
     volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
     ports:
       - "{{ monitoring_bind_address }}:{{ monitoring_grafana_port }}:3000"
 
