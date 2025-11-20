@@ -69,6 +69,8 @@
     owner: root
     group: root
     mode: "0644"
+    # project dir so the relative env_file/volume paths resolve against the real stack dir
+    validate: docker compose --project-directory {{ monitoring_stack_dir }} -f %s config --quiet
 
 - name: Start the stack
   community.docker.docker_compose_v2:

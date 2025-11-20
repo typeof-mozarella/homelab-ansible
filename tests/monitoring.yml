@@ -7,6 +7,8 @@
   vars:
     monitoring_grafana_admin_password: not-a-real-password
   roles:
+    # compose cli for validating the stack
+    - role: docker
     - role: monitoring
 
 - name: Verify monitoring
@@ -27,6 +29,10 @@
       ansible.builtin.apt:
         name: systemd
         state: present
+
+    - name: Compose file is valid
+      ansible.builtin.command: docker compose -f /opt/monitoring/compose.yml config --quiet
+      changed_when: false
 
     - name: Unit file passes systemd-analyze
       ansible.builtin.command: systemd-analyze verify /etc/systemd/system/node_exporter.service
