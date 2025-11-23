@@ -1,0 +1,69 @@
+---
+# promtool test rules, run from tests/monitoring.yml
+rule_files:
+  - ../../roles/monitoring/files/rules/node.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'up{job="node", instance="nas01:9100"}'
+        values: "1 1 0 0 0 0 0 0 0 0"
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: InstanceDown
+        exp_alerts: []
+      - eval_time: 9m
+        alertname: InstanceDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: node
+              instance: nas01:9100
+            exp_annotations:
+              summary: "nas01:9100 is down"
+              description: "node target nas01:9100 has not answered for 5 minutes."
+
+  - interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{instance="nas01:9100", mountpoint="/srv", fstype="ext4", device="/dev/sda1"}'
+        values: "5x30"
+      - series: 'node_filesystem_size_bytes{instance="nas01:9100", mountpoint="/srv", fstype="ext4", device="/dev/sda1"}'
+        values: "100x30"
+      - series: 'node_filesystem_readonly{instance="nas01:9100", mountpoint="/srv", fstype="ext4", device="/dev/sda1"}'
+        values: "0x30"
+      # tmpfs is ignored even when full
+      - series: 'node_filesystem_avail_bytes{instance="nas01:9100", mountpoint="/run", fstype="tmpfs", device="tmpfs"}'
+        values: "0x30"
+      - series: 'node_filesystem_size_bytes{instance="nas01:9100", mountpoint="/run", fstype="tmpfs", device="tmpfs"}'
+        values: "100x30"
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: DiskSpaceLow
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              instance: nas01:9100
+              mountpoint: /srv
+              fstype: ext4
+              device: /dev/sda1
+            exp_annotations:
+              summary: "/srv on nas01:9100 is almost full"
+
+  - interval: 1m
+    input_series:
+      - series: 'node_systemd_unit_state{instance="nas01:9100", name="restic-backup.service", state="failed", type="oneshot"}'
+        values: "0 0 1 1 1 1 1 1 1 1"
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: SystemdUnitFailed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              instance: nas01:9100
+              name: restic-backup.service
+              state: failed
+              type: oneshot
+            exp_annotations:
+              summary: "restic-backup.service failed on nas01:9100"

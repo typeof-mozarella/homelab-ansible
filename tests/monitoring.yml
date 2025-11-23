@@ -119,3 +119,9 @@
     - name: Amtool check-config
       ansible.builtin.command: "{{ amtool }} check-config /opt/monitoring/alertmanager/alertmanager.yml"
       changed_when: false
+
+    - name: Alert rule unit tests
+      ansible.builtin.command:
+        cmd: "{{ promtool }} test rules files/node_rules_test.yml"
+        chdir: "{{ playbook_dir }}"
+      changed_when: false
