@@ -6,6 +6,23 @@
   hosts: all
   vars:
     monitoring_grafana_admin_password: not-a-real-password
+    monitoring_extra_scrape_configs:
+      - job_name: nas
+        static_configs:
+          - targets: ["192.0.2.10:9100"]
+            labels:
+              role: storage
+    monitoring_alertmanager_receivers:
+      - name: mail
+        email_configs:
+          - to: ops@home.example
+            from: alertmanager@home.example
+            smarthost: smtp.home.example:587
+            auth_username: alertmanager@home.example
+            auth_password: also-not-real
+      - name: hook
+        webhook_configs:
+          - url: http://127.0.0.1:8080/alert
   roles:
     # compose cli for validating the stack
     - role: docker
@@ -59,3 +76,46 @@
         that:
           - "'node_exporter_build_info' in monitoring_metrics.content"
           - "'node_load1' in monitoring_metrics.content"
+
+- name: Verify prometheus/alertmanager configs with the real tools
+  hosts: all
+  gather_facts: false
+  vars:
+    # same versions as the images in the role defaults, amd64 only (ci + my laptop)
+    monitoring_test_tools:
+      - name: prometheus-3.5.0.linux-amd64
+        url: https://github.com/prometheus/prometheus/releases/download/v3.5.0/prometheus-3.5.0.linux-amd64.tar.gz
+        sha256: e811827af26d822afb09a4f28314f61b618b12cff5369835a67f674d8b46f39a
+      - name: alertmanager-0.28.1.linux-amd64
+        url: https://github.com/prometheus/alertmanager/releases/download/v0.28.1/alertmanager-0.28.1.linux-amd64.tar.gz
+        sha256: 5ac7ab5e4b8ee5ce4d8fb0988f9cb275efcc3f181b4b408179fafee121693311
+    promtool: /tmp/prometheus-3.5.0.linux-amd64/promtool
+    amtool: /tmp/alertmanager-0.28.1.linux-amd64/amtool
+  tasks:
+    - name: Download release tarballs
+      ansible.builtin.get_url:
+        url: "{{ item.url }}"
+        dest: "/tmp/{{ item.name }}.tar.gz"
+        checksum: "sha256:{{ item.sha256 }}"
+        mode: "0644"
+      loop: "{{ monitoring_test_tools }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Unpack
+      ansible.builtin.unarchive:
+        src: "/tmp/{{ item.name }}.tar.gz"
+        dest: /tmp
+        remote_src: true
+        creates: "/tmp/{{ item.name }}"
+      loop: "{{ monitoring_test_tools }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Promtool check config
+      ansible.builtin.command: "{{ promtool }} check config /opt/monitoring/prometheus/prometheus.yml"
+      changed_when: false
+
+    - name: Amtool check-config
+      ansible.builtin.command: "{{ amtool }} check-config /opt/monitoring/alertmanager/alertmanager.yml"
+      changed_when: false
