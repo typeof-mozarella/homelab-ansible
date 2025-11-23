@@ -9,5 +9,5 @@ route:
 receivers:
   - name: blackhole
 {% if monitoring_alertmanager_receivers | length > 0 %}
-{{ monitoring_alertmanager_receivers | to_nice_yaml(indent=2) | indent(2, first=true) }}
+{{ monitoring_alertmanager_receivers | to_nice_yaml(indent=2, sort_keys=false) | indent(2, first=true) }}
 {% endif %}

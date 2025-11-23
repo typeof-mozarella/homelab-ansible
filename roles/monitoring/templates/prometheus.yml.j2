@@ -28,5 +28,5 @@ scrape_configs:
       - targets: {{ monitoring_node_targets | to_json }}
 {% if monitoring_extra_scrape_configs | length > 0 %}
 
-{{ monitoring_extra_scrape_configs | to_nice_yaml(indent=2) | indent(2, first=true) }}
+{{ monitoring_extra_scrape_configs | to_nice_yaml(indent=2, sort_keys=false) | indent(2, first=true) }}
 {% endif %}
