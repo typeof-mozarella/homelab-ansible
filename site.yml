@@ -12,13 +12,18 @@
     - role: firewall
       tags: [firewall]
 
-- name: Services
-  hosts: homelab
+- name: Docker and reverse proxy
+  hosts: docker_hosts
   become: true
   roles:
     - role: docker
       tags: [docker]
     - role: caddy
       tags: [caddy]
+
+- name: Monitoring
+  hosts: homelab
+  become: true
+  roles:
     - role: monitoring
       tags: [monitoring]

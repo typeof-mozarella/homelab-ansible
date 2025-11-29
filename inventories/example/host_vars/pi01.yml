@@ -1,5 +1,5 @@
 ---
-# raspberry pi 4, only runs node_exporter + backups of its sd card config
+# raspberry pi 4, no docker on it, just node_exporter
 monitoring_node_exporter_collectors:
   - systemd
   - ethtool

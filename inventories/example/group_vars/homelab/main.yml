@@ -20,3 +20,6 @@ firewall_lan_tcp_ports: [9100]
 firewall_docker_bridge_tcp_ports: [9100]
 
 docker_users: [ops]
+
+# node_exporter everywhere, the prometheus stack only where host_vars say so
+monitoring_stack_enabled: false

@@ -2,3 +2,16 @@
 base_extra_packages:
   - smartmontools
   - hdparm
+
+caddy_sites:
+  - address: grafana.home.example
+    upstream: 127.0.0.1:3000
+    tls_internal: true
+
+monitoring_stack_enabled: true
+monitoring_grafana_admin_password: "{{ vault_grafana_admin_password }}"
+monitoring_grafana_root_url: https://grafana.home.example
+monitoring_node_targets:
+  - host.docker.internal:9100
+  - 192.0.2.11:9100  # pi01
+  - 10.8.0.1:9100  # vps01 over wireguard
