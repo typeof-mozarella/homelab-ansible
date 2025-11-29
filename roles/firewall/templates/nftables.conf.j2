@@ -46,6 +46,10 @@ table inet filter {
 		ip saddr @lan_v4 tcp dport {{ port }} accept
 		ip6 saddr @lan_v6 tcp dport {{ port }} accept
 {% endfor %}
+{% for port in firewall_docker_bridge_tcp_ports %}
+		iifname "docker0" tcp dport {{ port }} accept
+		iifname "br-*" tcp dport {{ port }} accept
+{% endfor %}
 {% for port in firewall_lan_udp_ports %}
 		ip saddr @lan_v4 udp dport {{ port }} accept
 		ip6 saddr @lan_v6 udp dport {{ port }} accept

@@ -11,6 +11,7 @@
     firewall_allowed_udp_ports: [51820]
     firewall_lan_networks: [192.168.1.0/24, 10.8.0.0/24]
     firewall_lan_tcp_ports: [445, 9100]
+    firewall_docker_bridge_tcp_ports: [9100]
   roles:
     - role: firewall
 
@@ -34,6 +35,7 @@
           - "'udp dport { 51820 } accept' in conf"
           - "'elements = { 192.168.1.0/24, 10.8.0.0/24 }' in conf"
           - "'ip saddr @lan_v4 tcp dport 9100 accept' in conf"
+          - "'iifname \"br-*\" tcp dport 9100 accept' in conf"
 
     # nft -c can't talk to the kernel in here. With "flush ruleset" in front it
     # skips the cache, parses and evaluates the whole file and only then fails

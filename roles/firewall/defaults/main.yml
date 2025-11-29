@@ -9,6 +9,10 @@ firewall_lan_networks: []
 firewall_lan_tcp_ports: []
 firewall_lan_udp_ports: []
 
+# Containers talking to the host (prometheus scraping node_exporter) come in
+# through docker0 / br-* and hit the input chain like everything else.
+firewall_docker_bridge_tcp_ports: []
+
 # nft -c still needs CAP_NET_ADMIN, which unprivileged containers don't have.
 firewall_validate: true
 firewall_manage_service: "{{ ansible_facts['service_mgr'] == 'systemd' }}"

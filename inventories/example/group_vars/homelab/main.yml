@@ -17,5 +17,6 @@ sshd_allow_groups: [sshusers]
 firewall_allowed_tcp_ports: [80, 443]
 firewall_lan_networks: [192.168.1.0/24]
 firewall_lan_tcp_ports: [9100]
+firewall_docker_bridge_tcp_ports: [9100]
 
 docker_users: [ops]
