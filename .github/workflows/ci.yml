@@ -36,3 +36,28 @@ jobs:
 
       - name: Syntax check
         run: ansible-playbook --syntax-check site.yml
+
+  converge:
+    needs: lint
+    runs-on: ubuntu-24.04
+    # the container is the target: tests run as root with connection local
+    container: python:3.12-slim-bookworm
+    strategy:
+      fail-fast: false
+      matrix:
+        role: [base, users, sshd, firewall, docker, caddy, monitoring]
+    steps:
+      - name: System packages
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git python3-apt
+
+      - uses: actions/checkout@v5
+
+      - name: Toolchain
+        run: |
+          pip install --require-hashes --no-deps --only-binary=:all: -r requirements.txt
+          ansible-galaxy collection install -r requirements.yml
+
+      - name: Converge + verify
+        run: ansible-playbook -i tests/inventory -c local tests/${{ matrix.role }}.yml
