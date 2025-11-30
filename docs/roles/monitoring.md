@@ -1,0 +1,69 @@
+# monitoring
+
+Two parts:
+
+1. **node_exporter** on every host, as a plain binary from the GitHub release with a
+   systemd unit.
+2. **The stack**, Prometheus + Alertmanager + Grafana with docker compose, on one host
+   (`monitoring_stack_enabled`). Needs the docker role.
+
+## node_exporter
+
+The tarball is downloaded from `github.com/prometheus/node_exporter/releases` and checked
+against the sha256 in `monitoring_node_exporter_checksums` (taken from the release's
+`sha256sums.txt`). A mismatch fails the download. amd64 and arm64 are pinned; to bump,
+change the version and both checksums together.
+
+| Variable | Default | Notes |
+|---|---|---|
+| `monitoring_node_exporter_version` | `1.9.1` | |
+| `monitoring_node_exporter_checksums` | amd64 + arm64 | |
+| `monitoring_node_exporter_listen_address` | `0.0.0.0:9100` | restrict with the firewall (`firewall_lan_tcp_ports`, `firewall_docker_bridge_tcp_ports`) |
+| `monitoring_node_exporter_collectors` | `[systemd]` | extra `--collector.*` flags |
+| `monitoring_node_exporter_textfile_dir` | `/var/lib/node_exporter/textfile` | `*.prom` files in here are exported |
+
+## The stack
+
+Rendered into `/opt/monitoring`:
+
+```
+compose.yml
+prometheus/prometheus.yml
+prometheus/rules/node.yml
+alertmanager/alertmanager.yml
+grafana/grafana.env          (0600, admin password)
+grafana/provisioning/datasources/prometheus.yml
+```
+
+| Variable | Default | Notes |
+|---|---|---|
+| `monitoring_stack_enabled` | `true` | |
+| `monitoring_prometheus_image` | `prom/prometheus:v3.5.0` | |
+| `monitoring_alertmanager_image` | `prom/alertmanager:v0.28.1` | |
+| `monitoring_grafana_image` | `grafana/grafana:12.1.1` | |
+| `monitoring_bind_address` | `127.0.0.1` | ports are only published here |
+| `monitoring_prometheus_retention` | `30d` | |
+| `monitoring_node_targets` | `[host.docker.internal:9100]` | the docker host itself via `host-gateway` |
+| `monitoring_extra_scrape_configs` | `[]` | more `scrape_configs` entries |
+| `monitoring_grafana_admin_password` | `""` | **required**, from the vault; only used on grafana's first start |
+| `monitoring_grafana_root_url` | `""` | e.g. `https://grafana.home.example` behind caddy |
+| `monitoring_alertmanager_receivers` | `[]` | alertmanager receiver objects, the first is the default |
+
+The compose file is checked with `docker compose config` before it is written and the
+stack is brought up with `community.docker.docker_compose_v2`.
+
+### Alert rules
+
+`roles/monitoring/files/rules/node.yml`: InstanceDown, DiskSpaceLow, MemoryLow,
+SystemdUnitFailed. It's copied, not templated, because of all the `{{ $labels }}`.
+
+## Test
+
+`tests/monitoring.yml`:
+
+- starts node_exporter by hand (no systemd in the container) and scrapes `/metrics`;
+- `systemd-analyze verify` on the unit;
+- `docker compose config` on the rendered stack;
+- downloads promtool and amtool (same versions as the images, sha256 pinned) and runs
+  `promtool check config`, `amtool check-config` and `promtool test rules` with
+  `tests/files/node_rules_test.yml`.
