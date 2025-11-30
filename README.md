@@ -1,17 +1,25 @@
 # homelab-ansible
 
-Ansible playbooks for my home server and the small VPS next to it. Debian 12,
-one `site.yml`, roles that are boring on purpose.
+[![ci](https://github.com/typeof-mozarella/homelab-ansible/actions/workflows/ci.yml/badge.svg)](https://github.com/typeof-mozarella/homelab-ansible/actions/workflows/ci.yml)
+
+Ansible playbooks for my home server, a Raspberry Pi and the small VPS next to them.
+Debian 12, one `site.yml`, roles that are boring on purpose.
 
 ## Roles
 
-| Role       | What it does                                                                |
-|------------|-----------------------------------------------------------------------------|
-| `base`     | base packages, timezone + chrony, unattended-upgrades, sysctl               |
-| `users`    | admin accounts, authorized keys, sudoers drop-in                            |
-| `sshd`     | key-only sshd through an `sshd_config.d` drop-in, checked with `sshd -t`    |
-| `firewall` | nftables, default drop on input, a few ports open to the LAN only           |
-| `docker`   | Docker CE from download.docker.com, apt key fingerprint pinned              |
+| Role | What it does |
+|------|--------------|
+| [`base`](docs/roles/base.md) | base packages, timezone + chrony, unattended-upgrades, sysctl |
+| [`users`](docs/roles/users.md) | admin accounts, authorized keys, sudoers drop-in |
+| [`sshd`](docs/roles/sshd.md) | key-only sshd through an `sshd_config.d` drop-in, checked with `sshd -t` |
+| [`firewall`](docs/roles/firewall.md) | nftables, default drop on input, LAN-only ports, docker bridges |
+| [`docker`](docs/roles/docker.md) | Docker CE from download.docker.com, apt key fingerprint pinned |
+| [`caddy`](docs/roles/caddy.md) | Caddy from the official apt repo, reverse proxy sites |
+| [`monitoring`](docs/roles/monitoring.md) | node_exporter (sha256-pinned release), Prometheus + Alertmanager + Grafana via compose |
+
+`site.yml` runs the base roles on every host in `homelab`, docker and caddy on
+`docker_hosts`, and monitoring everywhere (the stack itself only where
+`monitoring_stack_enabled` is true).
 
 ## Quick start
 
@@ -35,6 +43,7 @@ Then:
 ```sh
 ansible-playbook -i inventories/home site.yml --check --diff
 ansible-playbook -i inventories/home site.yml
+ansible-playbook -i inventories/home site.yml --tags caddy   # just one role
 ```
 
 The very first run on a fresh box usually has to go in as root
@@ -42,20 +51,31 @@ The very first run on a fresh box usually has to go in as root
 turns root logins off. Do `--tags users` first and check that you can
 actually log in as the new user before letting `sshd` loose.
 
+## Layout
+
+```
+site.yml
+inventories/example/     hosts.yml, group_vars/, host_vars/ (fictional hosts)
+roles/<role>/            defaults, tasks, handlers, templates
+tests/<role>.yml         converge + verify per role
+docs/                    one page per role, testing notes
+```
+
 ## Tests
 
 Every role has a converge + verify playbook in `tests/`. They run as root
 inside a throwaway Debian 12 container that is the target itself
-(connection local), with the toolchain from `requirements.txt` installed:
+(connection local):
 
 ```sh
-ansible-playbook -i tests/inventory -c local tests/docker.yml
+ansible-playbook -i tests/inventory -c local tests/monitoring.yml
 ```
 
 Don't run these on a machine you care about, they install packages and
-rewrite `/etc`. Things that need systemd (starting services, reloading
-nftables) are skipped when there is no systemd.
+rewrite `/etc`. What is and isn't covered is in [docs/testing.md](docs/testing.md).
+CI runs yamllint, ansible-lint (production profile), a syntax check and
+every role's converge test.
 
 ## License
 
-MIT
+[MIT](LICENSE)
