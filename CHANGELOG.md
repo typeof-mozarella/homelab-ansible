@@ -3,6 +3,26 @@
 Notable changes. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow semver-ish (it's a homelab).
 
+## [0.2.0] - 2025-11-30
+
+### Added
+
+- `caddy` role: official Cloudsmith repo with pinned key fingerprint, Caddyfile from
+  `caddy_sites`, validated with `caddy validate`.
+- `monitoring` role: node_exporter from the GitHub release (amd64 + arm64, sha256 pinned)
+  with a systemd unit and textfile collector directory; Prometheus, Alertmanager and
+  Grafana via docker compose, alert rules for down hosts, disk, memory, failed units.
+- Monitoring tests check the rendered configs with promtool/amtool and unit-test the
+  alert rules.
+- `firewall_docker_bridge_tcp_ports` so containers can reach host ports (node_exporter).
+- `docker_hosts` group in the example inventory.
+- GitHub Actions: lint job and a converge job per role.
+- Docs for every role and for the test setup.
+
+### Fixed
+
+- node_exporter tarball was re-downloaded after every reboot (it lived in `/tmp`).
+
 ## [0.1.0] - 2025-10-06
 
 ### Added
@@ -15,4 +35,5 @@ versions follow semver-ish (it's a homelab).
 - Converge + verify playbooks for every role, run in a throwaway container.
 - yamllint and ansible-lint (production profile) configs.
 
+[0.2.0]: https://github.com/typeof-mozarella/homelab-ansible/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/typeof-mozarella/homelab-ansible/releases/tag/v0.1.0
