@@ -1,5 +1,7 @@
 ---
-firewall_ssh_port: 22
+# Follows the sshd role so that moving sshd to another port doesn't lock you out.
+# The default(22) is for plays without the sshd role.
+firewall_ssh_port: "{{ sshd_port | default(22) }}"
 firewall_allowed_tcp_ports: []
 firewall_allowed_udp_ports: []
 firewall_allow_icmp: true

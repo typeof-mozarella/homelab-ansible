@@ -6,7 +6,8 @@
   hosts: all
   vars:
     firewall_validate: false
-    firewall_ssh_port: 2222
+    # only sshd_port, the firewall has to follow it on its own
+    sshd_port: 2222
     firewall_allowed_tcp_ports: [80, 443]
     firewall_allowed_udp_ports: [51820]
     firewall_lan_networks: [192.168.1.0/24, 10.8.0.0/24]

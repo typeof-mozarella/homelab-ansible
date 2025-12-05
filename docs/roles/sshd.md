@@ -16,7 +16,7 @@ Debian's `sshd_config` includes `sshd_config.d/*.conf` at the very top and sshd 
 
 | Variable | Default | Notes |
 |---|---|---|
-| `sshd_port` | `22` | keep `firewall_ssh_port` in sync |
+| `sshd_port` | `22` | the firewall role opens the same port |
 | `sshd_listen_addresses` | `[]` | empty = all addresses |
 | `sshd_permit_root_login` | `"no"` | quoted on purpose, `no` would be a boolean |
 | `sshd_max_auth_tries` | `3` | |

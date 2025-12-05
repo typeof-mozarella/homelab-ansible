@@ -6,7 +6,7 @@ nftables with a default-drop input chain. Forward and output are left open.
 
 | Variable | Default | Notes |
 |---|---|---|
-| `firewall_ssh_port` | `22` | always open, keep in sync with `sshd_port` |
+| `firewall_ssh_port` | `sshd_port`, else `22` | always open |
 | `firewall_allowed_tcp_ports` | `[]` | open to everyone (80/443 for caddy) |
 | `firewall_allowed_udp_ports` | `[]` | e.g. wireguard |
 | `firewall_allow_icmp` | `true` | ICMPv6 is always allowed, IPv6 breaks without it |
