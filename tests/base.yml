@@ -4,6 +4,10 @@
 
 - name: Converge base
   hosts: all
+  vars:
+    # narrower than the stock list, so leftovers from 50unattended-upgrades show up
+    base_unattended_origins:
+      - "origin=Debian,codename=${distro_codename}-security,label=Debian-Security"
   roles:
     - role: base
 
@@ -22,6 +26,16 @@
           - "'APT::Periodic::Unattended-Upgrade \"1\";' in base_apt_config.stdout"
           - "'Unattended-Upgrade::Automatic-Reboot \"false\";' in base_apt_config.stdout"
           - "'Unattended-Upgrade::Remove-Unused-Dependencies \"true\";' in base_apt_config.stdout"
+
+    - name: Only our origins, the stock list is gone
+      vars:
+        base_origins: >-
+          {{ base_apt_config.stdout_lines | select('match', '^Unattended-Upgrade::Origins-Pattern:: ') | list }}
+      ansible.builtin.assert:
+        that:
+          - base_origins | length == 1
+          - "'codename=${distro_codename}-security' in base_origins[0]"
+        fail_msg: "{{ base_origins }}"
 
     - name: Read timezone
       ansible.builtin.command: cat /etc/timezone

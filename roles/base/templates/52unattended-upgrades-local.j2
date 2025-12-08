@@ -1,5 +1,7 @@
 // {{ ansible_managed }}
-// Loaded after the stock 50unattended-upgrades, so these win.
+// Loaded after the stock 50unattended-upgrades, so these win. Lists are the
+// exception: apt appends to them, so the stock origins are cleared first.
+#clear Unattended-Upgrade::Origins-Pattern;
 Unattended-Upgrade::Origins-Pattern {
 {% for origin in base_unattended_origins %}
         "{{ origin }}";

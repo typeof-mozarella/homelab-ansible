@@ -23,7 +23,9 @@ unattended-upgrades and a sysctl drop-in.
 
 - Unattended-upgrades settings go into `52unattended-upgrades-local`, which apt reads after
   the stock `50unattended-upgrades`, so the package file is never edited and upgrades of
-  the package don't prompt about it.
+  the package don't prompt about it. Scalars just get overridden, but apt appends to lists,
+  so the file starts with `#clear Unattended-Upgrade::Origins-Pattern;` and
+  `base_unattended_origins` really replaces the stock origins instead of adding to them.
 - `makestep 1 3` in chrony lets it step the clock on the first updates after boot. The pi
   has no RTC and boots in 1970 otherwise.
 - In LXC/docker containers `/proc/sys` is read-only: the drop-in is still written, it's just
@@ -31,5 +33,6 @@ unattended-upgrades and a sysctl drop-in.
 
 ## Test
 
-`tests/base.yml` checks the merged apt config with `apt-config dump`, the timezone, that
+`tests/base.yml` checks the merged apt config with `apt-config dump` (including that only
+our origins are left), the timezone, that
 `chronyd -p` parses the config and that the sysctl drop-in has the values.
