@@ -2,7 +2,8 @@
 
 Caddy from the official apt repo (Cloudsmith) as the reverse proxy in front of everything.
 
-The repo key is pinned the same way as in the docker role:
+The repo key is pinned the same way as in the docker role (exactly one primary key in the
+downloaded file, the pinned one; the Cloudsmith key has a few subkeys, that's fine):
 
 ```
 6576 0C51 EDEA 2017 CEA2  CA15 155B 6D79 CA56 EA34   Caddy Web Server <contact@caddyserver.com>
@@ -37,4 +38,5 @@ caddy_sites:
 ## Test
 
 `tests/caddy.yml` renders two sites, runs `caddy validate`, then `caddy adapt` and checks
-that both hostnames ended up in the routes.
+that both hostnames ended up in the routes. Like the docker test it also runs the role with
+a wrong fingerprint and with an extra key in the keyring and expects both to fail.

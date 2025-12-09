@@ -22,19 +22,24 @@
     group: root
     mode: "0644"
 
-- name: Read key fingerprints
+- name: Read the keyring
   ansible.builtin.command: gpg --show-keys --with-colons {{ caddy_apt_key_path }}
   register: caddy_key_info
   changed_when: false
 
-- name: Key fingerprint matches the pinned one
+# same as the docker role: exactly one primary key, the pinned one
+- name: Keyring holds the pinned key and nothing else
   ansible.builtin.assert:
-    that: caddy_apt_key_fingerprint in caddy_key_fprs
+    that:
+      - caddy_key_primaries | length == 1
+      - caddy_key_fprs | first == caddy_apt_key_fingerprint
     fail_msg: >-
-      {{ caddy_apt_key_path }} has fingerprints {{ caddy_key_fprs | join(', ') }},
-      expected {{ caddy_apt_key_fingerprint }}. Not adding the repo.
+      {{ caddy_apt_key_path }} should hold exactly one key, {{ caddy_apt_key_fingerprint }}.
+      It has {{ caddy_key_primaries | length }} primary key(s), fingerprints: {{ caddy_key_fprs | join(', ') }}.
+      Not adding the repo.
     quiet: true
   vars:
+    caddy_key_primaries: "{{ caddy_key_info.stdout_lines | select('match', '^(pub|sec):') | list }}"
     caddy_key_fprs: "{{ caddy_key_info.stdout_lines | select('match', '^fpr:') | map('split', ':') | map(attribute=9) | list }}"
 
 - name: Caddy apt source
