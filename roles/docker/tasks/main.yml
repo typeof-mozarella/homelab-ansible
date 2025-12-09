@@ -39,10 +39,6 @@
   register: docker_key_info
   changed_when: false
 
-- name: Debug keyring
-  ansible.builtin.debug:
-    var: docker_key_info.stdout_lines
-
 # get_url only checks transport, this is what actually pins the key. apt trusts
 # every key in a Signed-By file, so "the pinned key and something else" is a
 # fail too: exactly one primary key, and it's the pinned one. Subkeys are fine,
