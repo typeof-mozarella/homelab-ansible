@@ -28,6 +28,7 @@
     owner: root
     group: root
     mode: "0644"
+  notify: Restart prometheus
 
 # plain copy, the rules are full of {{ $labels }} that jinja would choke on
 - name: Alert rules
@@ -45,6 +46,7 @@
     owner: root
     group: root
     mode: "0644"
+  notify: Restart alertmanager
 
 - name: Grafana environment
   ansible.builtin.template:

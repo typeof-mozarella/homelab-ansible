@@ -5,3 +5,20 @@
     state: restarted
     daemon_reload: true
   when: monitoring_manage_services
+
+# The configs are bind mounted, compose doesn't see a change in them and
+# `state: present` leaves the containers alone. Prometheus would take a SIGHUP
+# too, a restart is simpler and the few seconds without scrapes don't matter.
+- name: Restart prometheus
+  community.docker.docker_compose_v2:
+    project_src: "{{ monitoring_stack_dir }}"
+    services: [prometheus]
+    state: restarted
+  when: monitoring_manage_services
+
+- name: Restart alertmanager
+  community.docker.docker_compose_v2:
+    project_src: "{{ monitoring_stack_dir }}"
+    services: [alertmanager]
+    state: restarted
+  when: monitoring_manage_services
