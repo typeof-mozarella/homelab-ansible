@@ -22,3 +22,12 @@
     services: [alertmanager]
     state: restarted
   when: monitoring_manage_services
+
+# grafana.env needs nothing, compose hashes the environment and recreates
+# grafana by itself. Provisioning files are only read at startup.
+- name: Restart grafana
+  community.docker.docker_compose_v2:
+    project_src: "{{ monitoring_stack_dir }}"
+    services: [grafana]
+    state: restarted
+  when: monitoring_manage_services

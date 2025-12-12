@@ -38,6 +38,7 @@
     owner: root
     group: root
     mode: "0644"
+  notify: Restart prometheus
 
 - name: Alertmanager config
   ansible.builtin.template:
@@ -63,6 +64,7 @@
     owner: root
     group: root
     mode: "0644"
+  notify: Restart grafana
 
 - name: Compose file
   ansible.builtin.template:
