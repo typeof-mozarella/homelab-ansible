@@ -52,6 +52,18 @@ grafana/provisioning/datasources/prometheus.yml
 The compose file is checked with `docker compose config` before it is written and the
 stack is brought up with `community.docker.docker_compose_v2`.
 
+The config files are bind mounted, so compose doesn't notice when they change. Handlers
+restart the container that reads them:
+
+| Changed | Restarted |
+|---|---|
+| `prometheus.yml`, alert rules | prometheus |
+| `alertmanager.yml` | alertmanager |
+| grafana datasource | grafana |
+
+`grafana.env` doesn't need one, compose sees the new environment and recreates grafana
+itself.
+
 ### Alert rules
 
 `roles/monitoring/files/rules/node.yml`: InstanceDown, DiskSpaceLow, MemoryLow,
