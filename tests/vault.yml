@@ -1,0 +1,74 @@
+---
+# The example vault.yml is plain text with fake values, so the example inventory
+# works without a password. This encrypts a copy of the inventory with a password
+# made up on the spot and checks that the vars still resolve through it.
+# Nothing here needs root, and nothing is left outside /tmp.
+- name: Vault example
+  hosts: all
+  gather_facts: false
+  vars:
+    vault_test_dir: /tmp/vault-test
+    vault_test_inventory: "{{ vault_test_dir }}/inventory"
+    vault_test_file: "{{ vault_test_inventory }}/group_vars/homelab/vault.yml"
+    vault_test_password_file: "{{ vault_test_dir }}/vault-pass"
+  tasks:
+    - name: Copy of the example inventory
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../inventories/example/"
+        dest: "{{ vault_test_inventory }}/"
+        mode: "0644"
+        directory_mode: "0755"
+
+    - name: Throwaway vault password
+      ansible.builtin.copy:
+        content: "{{ lookup('ansible.builtin.password', '/dev/null', length=32, chars=['ascii_letters', 'digits']) }}\n"
+        dest: "{{ vault_test_password_file }}"
+        mode: "0600"
+      no_log: true
+
+    - name: Encrypt vault.yml
+      ansible.builtin.command:
+        cmd: ansible-vault encrypt --vault-password-file {{ vault_test_password_file }} {{ vault_test_file }}
+      changed_when: true
+
+    - name: Read it back
+      ansible.builtin.slurp:
+        src: "{{ vault_test_file }}"
+      register: vault_test_encrypted
+
+    - name: It really is encrypted
+      vars:
+        vault_test_content: "{{ vault_test_encrypted.content | b64decode }}"
+      ansible.builtin.assert:
+        that:
+          - vault_test_content.startswith('$ANSIBLE_VAULT;1.1;AES256')
+          - "'not-a-real-password' not in vault_test_content"
+
+    - name: Resolve the grafana password through the vault
+      ansible.builtin.command: >-
+        ansible -i {{ vault_test_inventory }} nas01 -m ansible.builtin.debug
+        -a var=monitoring_grafana_admin_password
+        --vault-password-file {{ vault_test_password_file }}
+      register: vault_test_resolved
+      changed_when: false
+
+    - name: Value came out of the vault
+      ansible.builtin.assert:
+        that: "'example-only-not-a-real-password' in vault_test_resolved.stdout"
+
+    - name: Same without the password
+      ansible.builtin.command: >-
+        ansible -i {{ vault_test_inventory }} nas01 -m ansible.builtin.debug
+        -a var=monitoring_grafana_admin_password
+      register: vault_test_nopass
+      changed_when: false
+      failed_when: vault_test_nopass.rc == 0
+
+    - name: Fails because of the missing secret
+      ansible.builtin.assert:
+        that: "'no vault secrets' in (vault_test_nopass.stdout + vault_test_nopass.stderr)"
+
+    - name: Clean up
+      ansible.builtin.file:
+        path: "{{ vault_test_dir }}"
+        state: absent
