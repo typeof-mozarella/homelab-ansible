@@ -36,14 +36,19 @@ Make an inventory from the example and point it at your hosts:
 ```sh
 cp -r inventories/example inventories/home
 $EDITOR inventories/home/hosts.yml inventories/home/group_vars/homelab/main.yml
+$EDITOR inventories/home/group_vars/homelab/vault.yml   # real secrets in here, then:
+ansible-vault encrypt inventories/home/group_vars/homelab/vault.yml
 ```
+
+The example `vault.yml` is plain text with placeholders. How the vault password is handled
+is in [docs/secrets.md](docs/secrets.md).
 
 Then:
 
 ```sh
-ansible-playbook -i inventories/home site.yml --check --diff
-ansible-playbook -i inventories/home site.yml
-ansible-playbook -i inventories/home site.yml --tags caddy   # just one role
+ansible-playbook -i inventories/home site.yml --ask-vault-pass --check --diff
+ansible-playbook -i inventories/home site.yml --ask-vault-pass
+ansible-playbook -i inventories/home site.yml --ask-vault-pass --tags caddy   # just one role
 ```
 
 The very first run on a fresh box usually has to go in as root
@@ -58,7 +63,7 @@ site.yml
 inventories/example/     hosts.yml, group_vars/, host_vars/ (fictional hosts)
 roles/<role>/            defaults, tasks, handlers, templates
 tests/<role>.yml         converge + verify per role
-docs/                    one page per role, testing notes
+docs/                    one page per role, testing, secrets
 ```
 
 ## Tests
