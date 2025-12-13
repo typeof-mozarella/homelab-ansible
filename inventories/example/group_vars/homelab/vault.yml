@@ -1,0 +1,12 @@
+---
+# Secrets for the example inventory. The values are placeholders, obviously.
+#
+# In your own copy of the inventory put the real values in and encrypt the
+# file before it goes anywhere near git:
+#
+#   ansible-vault encrypt inventories/home/group_vars/homelab/vault.yml
+#
+# Everything in here is called vault_* and the plain vars files point at it
+# (monitoring_grafana_admin_password: "{{ vault_grafana_admin_password }}"),
+# so grep still finds where a secret is used without decrypting anything.
+vault_grafana_admin_password: example-only-not-a-real-password
