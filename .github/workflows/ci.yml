@@ -37,6 +37,9 @@ jobs:
       - name: Syntax check
         run: ansible-playbook --syntax-check site.yml
 
+      - name: Vault example
+        run: ansible-playbook -i tests/inventory -c local tests/vault.yml
+
   converge:
     needs: lint
     runs-on: ubuntu-24.04
