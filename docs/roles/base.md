@@ -34,5 +34,5 @@ unattended-upgrades and a sysctl drop-in.
 ## Test
 
 `tests/base.yml` checks the merged apt config with `apt-config dump` (including that only
-our origins are left), the timezone, that
-`chronyd -p` parses the config and that the sysctl drop-in has the values.
+our origins are left), the timezone, that `chronyd -p` parses the config and that the
+sysctl drop-in has the values.

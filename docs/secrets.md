@@ -37,6 +37,7 @@ ansible-playbook -i inventories/home site.yml --ask-vault-pass
 or keep it in a file outside the checkout and point ansible at it:
 
 ```sh
+install -d -m 700 ~/.config/homelab
 install -m 600 /dev/null ~/.config/homelab/vault-pass   # then put the password in
 export ANSIBLE_VAULT_PASSWORD_FILE=~/.config/homelab/vault-pass
 ```
