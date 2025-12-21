@@ -4,8 +4,13 @@ Molecule-style without Molecule: one playbook per role in `tests/`, each with
 
 1. `prepare.yml` (imported): refreshes apt and installs a `policy-rc.d` that stops
    maintainer scripts from starting daemons;
-2. a converge play that applies the role with test variables;
+2. a converge play that applies the role with test variables (tagged `converge`);
 3. a verify play with asserts against the result.
+
+After that `tests/idempotence.sh <role>` runs the converge play a second time
+(`--tags converge`) and fails unless the recap says `changed=0`, listing the tasks that
+changed. A role that changes something on every run makes `--check --diff` useless, so
+this is part of the test like everything else.
 
 The target is the container the tests run in (`tests/inventory`, connection local), as
 root. **Don't run them on a real machine.**
@@ -28,6 +33,7 @@ yamllint .
 ansible-lint
 ansible-playbook --syntax-check site.yml
 ansible-playbook -i tests/inventory -c local tests/<role>.yml
+tests/idempotence.sh <role>        # same container, after the line above
 ```
 
 CI (`.github/workflows/ci.yml`) does exactly this, one job per role.

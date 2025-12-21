@@ -20,7 +20,8 @@ ansible-playbook -i tests/inventory -c local --tags converge "tests/$role.yml" |
 if ! grep -Eq '^testhost +: ok=[0-9]+ +changed=0 +unreachable=0 +failed=0 ' "$log"; then
     echo >&2
     echo "$role is not idempotent, changed on the second run:" >&2
-    awk '/^(TASK|RUNNING HANDLER) \[/ { task = $0 } /^changed: / { print "  " task }' "$log" | sort -u >&2
+    awk '/^(TASK|RUNNING HANDLER) \[/ { task = $0; sub(/ \*+$/, "", task) }
+         /^changed: / { print "  " task }' "$log" | sort -u >&2
     exit 1
 fi
 echo "$role: idempotent"
