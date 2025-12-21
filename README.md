@@ -78,8 +78,9 @@ ansible-playbook -i tests/inventory -c local tests/monitoring.yml
 
 Don't run these on a machine you care about, they install packages and
 rewrite `/etc`. What is and isn't covered is in [docs/testing.md](docs/testing.md).
-CI runs yamllint, ansible-lint (production profile), a syntax check and
-every role's converge test.
+CI runs yamllint, ansible-lint (production profile), a syntax check,
+every role's converge test and then the same converge again, which must not
+change anything (`tests/idempotence.sh`).
 
 ## License
 

@@ -64,3 +64,6 @@ jobs:
 
       - name: Converge + verify
         run: ansible-playbook -i tests/inventory -c local tests/${{ matrix.role }}.yml
+
+      - name: Idempotence
+        run: tests/idempotence.sh ${{ matrix.role }}
