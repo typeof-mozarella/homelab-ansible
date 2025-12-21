@@ -4,6 +4,7 @@
 
 - name: Converge sshd
   hosts: all
+  tags: [converge]
   vars:
     sshd_port: 2222
     sshd_allow_groups: [sshusers]

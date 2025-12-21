@@ -4,6 +4,7 @@
 
 - name: Converge users
   hosts: all
+  tags: [converge]
   vars:
     users_list:
       - name: alice

@@ -4,6 +4,7 @@
 
 - name: Converge base
   hosts: all
+  tags: [converge]
   vars:
     # narrower than the stock list, so leftovers from 50unattended-upgrades show up
     base_unattended_origins:

@@ -4,6 +4,7 @@
 
 - name: Converge firewall
   hosts: all
+  tags: [converge]
   vars:
     firewall_validate: false
     # only sshd_port, the firewall has to follow it on its own

@@ -4,6 +4,7 @@
 
 - name: Converge docker
   hosts: all
+  tags: [converge]
   vars:
     docker_users: [carol]
   pre_tasks:

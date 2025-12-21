@@ -4,6 +4,7 @@
 
 - name: Converge caddy
   hosts: all
+  tags: [converge]
   vars:
     caddy_email: admin@home.example
     caddy_sites:

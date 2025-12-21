@@ -4,6 +4,7 @@
 
 - name: Converge monitoring
   hosts: all
+  tags: [converge]
   vars:
     monitoring_grafana_admin_password: not-a-real-password
     monitoring_extra_scrape_configs:
