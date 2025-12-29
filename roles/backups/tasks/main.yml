@@ -1,0 +1,57 @@
+---
+- name: Repository and password are set
+  ansible.builtin.assert:
+    that:
+      - backups_repository | length > 0
+      - backups_password | length > 0
+    fail_msg: set backups_repository and backups_password (the password in the vault)
+    quiet: true
+
+- name: Install restic
+  ansible.builtin.apt:
+    name: "{{ backups_packages }}"
+    state: present
+
+- name: Config directory
+  ansible.builtin.file:
+    path: "{{ backups_config_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Repository password
+  ansible.builtin.copy:
+    content: "{{ backups_password }}\n"
+    dest: "{{ backups_config_dir }}/password"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+# may hold backend credentials
+- name: Environment file
+  ansible.builtin.template:
+    src: restic.env.j2
+    dest: "{{ backups_config_dir }}/restic.env"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+- name: Excludes
+  ansible.builtin.copy:
+    content: "{{ backups_excludes | join('\n') }}\n"
+    dest: "{{ backups_config_dir }}/excludes"
+    owner: root
+    group: root
+    mode: "0644"
+
+# `restic-env snapshots` etc. by hand, with the same settings as the timer
+- name: Restic wrapper
+  ansible.builtin.template:
+    src: restic-env.j2
+    dest: /usr/local/sbin/restic-env
+    owner: root
+    group: root
+    mode: "0755"

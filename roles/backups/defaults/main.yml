@@ -1,0 +1,23 @@
+---
+# restic from the debian archive: 0.14 on bookworm. Old, but it comes from the
+# distro mirror and unattended-upgrades patches it with everything else.
+backups_packages:
+  - restic
+
+# Anything restic understands: /mnt/usb/restic, sftp:backup@192.0.2.10:/srv/restic/vps01, ...
+backups_repository: ""
+# From the vault. Keep a copy that is not on this machine, without it the
+# repository is just noise.
+backups_password: ""
+# Backend credentials (AWS_ACCESS_KEY_ID, B2_ACCOUNT_KEY, ...), vault as well.
+backups_environment: {}
+
+backups_paths:
+  - /etc
+  - /home
+  - /root
+backups_excludes:
+  - /home/*/.cache
+  - "*.tmp"
+
+backups_config_dir: /etc/restic

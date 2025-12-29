@@ -1,0 +1,8 @@
+#!/bin/sh
+# {{ ansible_managed }}
+# restic with the repository settings from {{ backups_config_dir }}/restic.env:
+#   restic-env snapshots
+set -a
+. {{ backups_config_dir }}/restic.env
+set +a
+exec restic "$@"
