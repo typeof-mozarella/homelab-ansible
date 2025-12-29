@@ -1,0 +1,15 @@
+#!/bin/bash
+# {{ ansible_managed }}
+# Run by restic-backup.service, fine to run by hand as well.
+set -euo pipefail
+
+set -a
+. {{ backups_config_dir }}/restic.env
+set +a
+
+restic backup \
+    --exclude-file {{ backups_config_dir }}/excludes \
+    --tag scheduled \
+{% for path in backups_paths %}
+    {{ path | quote }}{{ ' \\' if not loop.last else '' }}
+{% endfor %}

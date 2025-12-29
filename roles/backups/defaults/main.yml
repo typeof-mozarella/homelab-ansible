@@ -21,3 +21,9 @@ backups_excludes:
   - "*.tmp"
 
 backups_config_dir: /etc/restic
+
+# systemd OnCalendar
+backups_schedule: "*-*-* 03:15:00"
+backups_randomized_delay: 30min
+
+backups_manage_timers: "{{ ansible_facts['service_mgr'] == 'systemd' }}"
