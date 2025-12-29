@@ -1,0 +1,62 @@
+---
+- name: Prepare
+  ansible.builtin.import_playbook: prepare.yml
+
+- name: Converge backups
+  hosts: all
+  tags: [converge]
+  vars:
+    backups_repository: /var/backups/restic-test
+    backups_password: not-a-real-password
+    backups_paths: [/srv/backup-test]
+  pre_tasks:
+    - name: Test data directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop: [/srv/backup-test, /srv/backup-test/sub]
+
+    - name: Something to back up
+      ansible.builtin.copy:
+        dest: "/srv/backup-test/{{ item }}"
+        content: "{{ item }} {{ range(1, 200) | join(' ') }}\n"
+        mode: "0644"
+      loop: [a.txt, b.txt, sub/c.txt]
+  roles:
+    - role: backups
+
+- name: Verify backups
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Restic runs
+      ansible.builtin.command: restic version
+      register: backups_version
+      changed_when: false
+
+    - name: Show version
+      ansible.builtin.debug:
+        var: backups_version.stdout
+
+    - name: Show script
+      ansible.builtin.command: cat /usr/local/sbin/restic-backup
+      changed_when: false
+      register: backups_script
+
+    - name: Script
+      ansible.builtin.debug:
+        var: backups_script.stdout_lines
+
+    - name: Script parses
+      ansible.builtin.command: bash -n /usr/local/sbin/restic-backup
+      changed_when: false
+
+    - name: Install systemd tools
+      ansible.builtin.apt:
+        name: systemd
+        state: present
+
+    - name: Units pass systemd-analyze
+      ansible.builtin.command: systemd-analyze verify /etc/systemd/system/restic-backup.service /etc/systemd/system/restic-backup.timer
+      changed_when: false
