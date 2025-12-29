@@ -56,6 +56,23 @@
     group: root
     mode: "0755"
 
+- name: Look for the repository
+  ansible.builtin.command: /usr/local/sbin/restic-env cat config
+  register: backups_repo_check
+  changed_when: false
+  # a missing repository is fine (it gets created below), a wrong password is not
+  failed_when:
+    - backups_repo_check.rc != 0
+    - "'Is there a repository at the following location?' not in backups_repo_check.stderr"
+  when: backups_init_repository
+
+- name: Create the repository
+  ansible.builtin.command: /usr/local/sbin/restic-env init
+  changed_when: true
+  when:
+    - backups_init_repository
+    - backups_repo_check.rc != 0
+
 - name: Backup script
   ansible.builtin.template:
     src: restic-backup.j2

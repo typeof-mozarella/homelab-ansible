@@ -20,6 +20,9 @@ backups_excludes:
   - /home/*/.cache
   - "*.tmp"
 
+# Create the repository on the first run when there is none.
+backups_init_repository: true
+
 backups_config_dir: /etc/restic
 
 # systemd OnCalendar

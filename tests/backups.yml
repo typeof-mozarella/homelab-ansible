@@ -35,18 +35,9 @@
       register: backups_version
       changed_when: false
 
-    - name: Show version
-      ansible.builtin.debug:
-        var: backups_version.stdout
-
-    - name: Show script
-      ansible.builtin.command: cat /usr/local/sbin/restic-backup
-      changed_when: false
-      register: backups_script
-
-    - name: Script
-      ansible.builtin.debug:
-        var: backups_script.stdout_lines
+    - name: Debian's restic
+      ansible.builtin.assert:
+        that: backups_version.stdout is match('restic 0\\.')
 
     - name: Script parses
       ansible.builtin.command: bash -n /usr/local/sbin/restic-backup
@@ -60,3 +51,22 @@
     - name: Units pass systemd-analyze
       ansible.builtin.command: systemd-analyze verify /etc/systemd/system/restic-backup.service /etc/systemd/system/restic-backup.timer
       changed_when: false
+
+    # no systemd in here, run what the service would run
+    - name: Run a backup
+      ansible.builtin.command: /usr/local/sbin/restic-backup
+      changed_when: true
+
+    - name: List snapshots
+      ansible.builtin.command: restic-env snapshots --json
+      register: backups_snapshots
+      changed_when: false
+
+    - name: One snapshot of the test data
+      vars:
+        snapshots: "{{ backups_snapshots.stdout | from_json }}"
+      ansible.builtin.assert:
+        that:
+          - snapshots | length == 1
+          - snapshots[0].paths == ['/srv/backup-test']
+          - "'scheduled' in snapshots[0].tags"
