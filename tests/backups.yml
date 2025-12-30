@@ -15,7 +15,7 @@
         path: "{{ item }}"
         state: directory
         mode: "0755"
-      loop: [/srv/backup-test, /srv/backup-test/sub]
+      loop: [/srv/backup-test, /srv/backup-test/sub, /var/lib/node_exporter/textfile]
 
     - name: Something to back up
       ansible.builtin.copy:
@@ -90,3 +90,16 @@
     - name: Restored tree is identical
       ansible.builtin.command: diff -r /srv/backup-test /tmp/restore/srv/backup-test
       changed_when: false
+
+    - name: Read the metrics
+      ansible.builtin.slurp:
+        src: /var/lib/node_exporter/textfile/restic_backup.prom
+      register: backups_metrics
+
+    - name: Metrics say the last run was fine
+      vars:
+        metrics: "{{ backups_metrics.content | b64decode }}"
+      ansible.builtin.assert:
+        that:
+          - "'restic_backup_last_exit_code 0' in metrics"
+          - metrics is search('restic_backup_last_success_timestamp_seconds [0-9]+')

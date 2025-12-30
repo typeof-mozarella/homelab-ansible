@@ -35,4 +35,8 @@ backups_keep_daily: 7
 backups_keep_weekly: 4
 backups_keep_monthly: 6
 
+# node_exporter textfile collector directory (monitoring role). The backup script
+# writes restic_backup.prom in there; skipped when the directory doesn't exist.
+backups_textfile_dir: /var/lib/node_exporter/textfile
+
 backups_manage_timers: "{{ ansible_facts['service_mgr'] == 'systemd' }}"

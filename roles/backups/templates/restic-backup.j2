@@ -7,15 +7,62 @@ set -a
 . {{ backups_config_dir }}/restic.env
 set +a
 
-restic backup \
-    --exclude-file {{ backups_config_dir }}/excludes \
-    --tag scheduled \
-{% for path in backups_paths %}
-    {{ path | quote }}{{ ' \\' if not loop.last else '' }}
-{% endfor %}
+textfile_dir={{ backups_textfile_dir | quote }}
+metrics="$textfile_dir/restic_backup.prom"
+start=$(date +%s)
 
-restic forget --prune \
-    --tag scheduled \
-    --keep-daily {{ backups_keep_daily }} \
-    --keep-weekly {{ backups_keep_weekly }} \
-    --keep-monthly {{ backups_keep_monthly }}
+# For node_exporter's textfile collector. Written next to the real file and
+# renamed, node_exporter never sees half a file. A failed run keeps the last
+# success timestamp, that's what the alert looks at.
+write_metrics() {
+    local rc=$1 now last_success tmp
+    [ -n "$textfile_dir" ] && [ -d "$textfile_dir" ] || return 0
+    now=$(date +%s)
+    last_success=$(awk '$1 == "restic_backup_last_success_timestamp_seconds" { print $2 }' "$metrics" 2>/dev/null || true)
+    if [ "$rc" -eq 0 ]; then
+        last_success=$now
+    fi
+    tmp=$(mktemp "$textfile_dir/.restic_backup.XXXXXX")
+    cat > "$tmp" <<EOF
+# HELP restic_backup_last_run_timestamp_seconds When the last backup run finished.
+# TYPE restic_backup_last_run_timestamp_seconds gauge
+restic_backup_last_run_timestamp_seconds $now
+# HELP restic_backup_last_exit_code Exit code of the last backup run.
+# TYPE restic_backup_last_exit_code gauge
+restic_backup_last_exit_code $rc
+# HELP restic_backup_duration_seconds How long the last backup run took.
+# TYPE restic_backup_duration_seconds gauge
+restic_backup_duration_seconds $((now - start))
+EOF
+    if [ -n "$last_success" ]; then
+        cat >> "$tmp" <<EOF
+# HELP restic_backup_last_success_timestamp_seconds When the last successful backup run finished.
+# TYPE restic_backup_last_success_timestamp_seconds gauge
+restic_backup_last_success_timestamp_seconds $last_success
+EOF
+    fi
+    mv "$tmp" "$metrics"
+}
+
+# called as `run || rc=$?`, so set -e is off in here, hence the returns
+run() {
+    restic backup \
+        --exclude-file {{ backups_config_dir }}/excludes \
+        --tag scheduled \
+{% for path in backups_paths %}
+        {{ path | quote }} \
+{% endfor %}
+        || return
+
+    restic forget --prune \
+        --tag scheduled \
+        --keep-daily {{ backups_keep_daily }} \
+        --keep-weekly {{ backups_keep_weekly }} \
+        --keep-monthly {{ backups_keep_monthly }} \
+        || return
+}
+
+rc=0
+run || rc=$?
+write_metrics "$rc"
+exit "$rc"
