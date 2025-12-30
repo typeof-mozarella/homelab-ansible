@@ -12,7 +12,7 @@ monitoring_node_exporter_url: >-
 monitoring_node_exporter_listen_address: "0.0.0.0:9100"
 monitoring_node_exporter_collectors:
   - systemd
-# *.prom files in here get exported, TODO: backup job should write its status here
+# *.prom files in here get exported (the backups role writes restic_backup.prom)
 monitoring_node_exporter_textfile_dir: /var/lib/node_exporter/textfile
 
 # prometheus, alertmanager and grafana via docker compose (needs the docker role)

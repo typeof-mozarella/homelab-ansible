@@ -67,7 +67,9 @@ itself.
 ### Alert rules
 
 `roles/monitoring/files/rules/node.yml`: InstanceDown, DiskSpaceLow, MemoryLow,
-SystemdUnitFailed. It's copied, not templated, because of all the `{{ $labels }}`.
+SystemdUnitFailed, and BackupTooOld (no successful restic run for 36 hours, from the
+metrics the backups role writes into the textfile directory). It's copied, not templated,
+because of all the `{{ $labels }}`.
 
 ## Test
 

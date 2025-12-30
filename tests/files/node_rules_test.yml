@@ -67,3 +67,23 @@ tests:
               type: oneshot
             exp_annotations:
               summary: "restic-backup.service failed on nas01:9100"
+
+  # last success at t=0, nothing after it. 1m samples, a coarser interval
+  # would go stale between samples and reset the for: clock
+  - interval: 1m
+    input_series:
+      - series: 'restic_backup_last_success_timestamp_seconds{instance="nas01:9100", job="node"}'
+        values: "0x2400"
+    alert_rule_test:
+      - eval_time: 36h
+        alertname: BackupTooOld
+        exp_alerts: []
+      - eval_time: 37h
+        alertname: BackupTooOld
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              instance: nas01:9100
+              job: node
+            exp_annotations:
+              summary: "no successful backup on nas01:9100 for over 36 hours"
