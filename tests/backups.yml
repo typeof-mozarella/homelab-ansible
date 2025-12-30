@@ -91,6 +91,15 @@
       ansible.builtin.command: diff -r /srv/backup-test /tmp/restore/srv/backup-test
       changed_when: false
 
+    - name: Metrics file
+      ansible.builtin.stat:
+        path: /var/lib/node_exporter/textfile/restic_backup.prom
+      register: backups_metrics_file
+
+    - name: Readable for node_exporter
+      ansible.builtin.assert:
+        that: backups_metrics_file.stat.mode == '0644'
+
     - name: Read the metrics
       ansible.builtin.slurp:
         src: /var/lib/node_exporter/textfile/restic_backup.prom
@@ -103,3 +112,35 @@
         that:
           - "'restic_backup_last_exit_code 0' in metrics"
           - metrics is search('restic_backup_last_success_timestamp_seconds [0-9]+')
+
+    # the repository disappears (usb disk unplugged), the run has to fail and
+    # the success timestamp must stay where it was
+    - name: Repository goes away
+      ansible.builtin.command: mv /var/backups/restic-test /var/backups/restic-test.away
+      changed_when: true
+
+    - name: Failing backup
+      ansible.builtin.command: /usr/local/sbin/restic-backup
+      register: backups_failed_run
+      changed_when: false
+      failed_when: backups_failed_run.rc == 0
+
+    - name: Repository comes back
+      ansible.builtin.command: mv /var/backups/restic-test.away /var/backups/restic-test
+      changed_when: true
+
+    - name: Read the metrics again
+      ansible.builtin.slurp:
+        src: /var/lib/node_exporter/textfile/restic_backup.prom
+      register: backups_metrics_after
+
+    - name: Failure recorded, last success kept
+      vars:
+        before: "{{ backups_metrics.content | b64decode }}"
+        after: "{{ backups_metrics_after.content | b64decode }}"
+        success_re: 'restic_backup_last_success_timestamp_seconds [0-9]+'
+      ansible.builtin.assert:
+        that:
+          - "'restic_backup_last_exit_code 0' not in after"
+          - after is search('restic_backup_last_exit_code [1-9]')
+          - (after | regex_search(success_re)) == (before | regex_search(success_re))

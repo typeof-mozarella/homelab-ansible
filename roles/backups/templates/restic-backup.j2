@@ -41,6 +41,8 @@ EOF
 restic_backup_last_success_timestamp_seconds $last_success
 EOF
     fi
+    # mktemp makes it 0600 and node_exporter doesn't run as root
+    chmod 0644 "$tmp"
     mv "$tmp" "$metrics"
 }
 
