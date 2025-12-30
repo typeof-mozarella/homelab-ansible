@@ -57,16 +57,27 @@
       ansible.builtin.command: /usr/local/sbin/restic-backup
       changed_when: true
 
+    - name: A manual snapshot, forget must leave it alone
+      ansible.builtin.command: restic-env backup --tag manual /srv/backup-test
+      changed_when: true
+
+    # same day, so keep-daily keeps only the newer scheduled one
+    - name: Run another backup
+      ansible.builtin.command: /usr/local/sbin/restic-backup
+      changed_when: true
+
     - name: List snapshots
       ansible.builtin.command: restic-env snapshots --json
       register: backups_snapshots
       changed_when: false
 
-    - name: One snapshot of the test data
+    - name: One scheduled snapshot left plus the manual one
       vars:
         snapshots: "{{ backups_snapshots.stdout | from_json }}"
+        snapshot_tags: "{{ snapshots | map(attribute='tags') | flatten | sort }}"
       ansible.builtin.assert:
         that:
-          - snapshots | length == 1
-          - snapshots[0].paths == ['/srv/backup-test']
-          - "'scheduled' in snapshots[0].tags"
+          - snapshots | length == 2
+          - snapshot_tags == ['manual', 'scheduled']
+          - snapshots | map(attribute='paths') | unique | list == [['/srv/backup-test']]
+        fail_msg: "{{ snapshots | map(attribute='tags') | list | to_json }}"

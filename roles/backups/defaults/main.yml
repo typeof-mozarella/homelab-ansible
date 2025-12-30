@@ -29,4 +29,10 @@ backups_config_dir: /etc/restic
 backups_schedule: "*-*-* 03:15:00"
 backups_randomized_delay: 30min
 
+# restic forget --prune after every backup. Only snapshots the timer made
+# (tag "scheduled") are forgotten, manual ones stay until you remove them.
+backups_keep_daily: 7
+backups_keep_weekly: 4
+backups_keep_monthly: 6
+
 backups_manage_timers: "{{ ansible_facts['service_mgr'] == 'systemd' }}"

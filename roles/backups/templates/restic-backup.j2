@@ -13,3 +13,9 @@ restic backup \
 {% for path in backups_paths %}
     {{ path | quote }}{{ ' \\' if not loop.last else '' }}
 {% endfor %}
+
+restic forget --prune \
+    --tag scheduled \
+    --keep-daily {{ backups_keep_daily }} \
+    --keep-weekly {{ backups_keep_weekly }} \
+    --keep-monthly {{ backups_keep_monthly }}
