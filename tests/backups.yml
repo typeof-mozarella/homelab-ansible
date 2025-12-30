@@ -81,3 +81,12 @@
           - snapshot_tags == ['manual', 'scheduled']
           - snapshots | map(attribute='paths') | unique | list == [['/srv/backup-test']]
         fail_msg: "{{ snapshots | map(attribute='tags') | list | to_json }}"
+
+    # a backup nobody ever restored from is a hope, not a backup
+    - name: Restore the scheduled snapshot
+      ansible.builtin.command: restic-env restore latest --tag scheduled --target /tmp/restore
+      changed_when: true
+
+    - name: Restored tree is identical
+      ansible.builtin.command: diff -r /srv/backup-test /tmp/restore/srv/backup-test
+      changed_when: false
