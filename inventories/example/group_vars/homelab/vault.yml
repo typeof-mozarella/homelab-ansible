@@ -10,3 +10,4 @@
 # (monitoring_grafana_admin_password: "{{ vault_grafana_admin_password }}"),
 # so grep still finds where a secret is used without decrypting anything.
 vault_grafana_admin_password: example-only-not-a-real-password
+vault_restic_password: example-only-not-a-real-restic-password

@@ -23,3 +23,6 @@ docker_users: [ops]
 
 # node_exporter everywhere, the prometheus stack only where host_vars say so
 monitoring_stack_enabled: false
+
+# one repository password for all hosts, see vault.yml
+backups_password: "{{ vault_restic_password }}"

@@ -2,3 +2,8 @@
 # no lan behind the vps, only wireguard
 firewall_lan_networks: [10.8.0.0/24]
 firewall_allowed_udp_ports: [51820]
+
+# to the nas over wireguard. root's ssh key has to be in the nas's
+# restic user's authorized_keys first
+backups_repository: sftp:restic@10.8.0.2:/mnt/backup/restic/vps01
+backups_schedule: "*-*-* 02:30:00"

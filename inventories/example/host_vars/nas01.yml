@@ -15,3 +15,15 @@ monitoring_node_targets:
   - host.docker.internal:9100
   - 192.0.2.11:9100  # pi01
   - 10.8.0.1:9100  # vps01 over wireguard
+
+# usb disk, mounted by fstab with nofail
+backups_repository: /mnt/backup/restic/nas01
+backups_paths:
+  - /etc
+  - /home
+  - /root
+  - /srv
+backups_excludes:
+  - /home/*/.cache
+  - /srv/media    # re-rippable, not worth the disk
+  - "*.tmp"
