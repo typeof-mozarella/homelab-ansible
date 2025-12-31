@@ -1,0 +1,11 @@
+# {{ ansible_managed }}
+[Unit]
+Description=restic check, weekly
+
+[Timer]
+OnCalendar={{ backups_check_schedule }}
+RandomizedDelaySec={{ backups_randomized_delay }}
+Persistent=true
+
+[Install]
+WantedBy=timers.target

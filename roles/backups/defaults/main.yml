@@ -35,6 +35,11 @@ backups_keep_daily: 7
 backups_keep_weekly: 4
 backups_keep_monthly: 6
 
+# Weekly `restic check`. Reading a random 5% of the pack files each time catches
+# bit rot on the disk without downloading the whole repository every week.
+backups_check_schedule: "Sun *-*-* 05:00:00"
+backups_check_read_data_subset: 5%
+
 # node_exporter textfile collector directory (monitoring role). The backup script
 # writes restic_backup.prom in there; skipped when the directory doesn't exist.
 backups_textfile_dir: /var/lib/node_exporter/textfile

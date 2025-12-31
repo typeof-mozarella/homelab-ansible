@@ -49,7 +49,9 @@
         state: present
 
     - name: Units pass systemd-analyze
-      ansible.builtin.command: systemd-analyze verify /etc/systemd/system/restic-backup.service /etc/systemd/system/restic-backup.timer
+      ansible.builtin.command:
+        cmd: systemd-analyze verify restic-backup.service restic-backup.timer restic-check.service restic-check.timer
+        chdir: /etc/systemd/system
       changed_when: false
 
     # no systemd in here, run what the service would run
@@ -81,6 +83,18 @@
           - snapshot_tags == ['manual', 'scheduled']
           - snapshots | map(attribute='paths') | unique | list == [['/srv/backup-test']]
         fail_msg: "{{ snapshots | map(attribute='tags') | list | to_json }}"
+
+    - name: Run what restic-check.service runs
+      ansible.builtin.shell: sh -c "$(sed -n 's/^ExecStart=//p' /etc/systemd/system/restic-check.service)"
+      register: backups_check
+      changed_when: false
+
+    - name: Check read some data
+      ansible.builtin.assert:
+        that:
+          - "'no errors were found' in backups_check.stdout"
+          - "'read 5.0% of data packs' in backups_check.stdout"
+        fail_msg: "{{ backups_check.stdout }}"
 
     # a backup nobody ever restored from is a hope, not a backup
     - name: Restore the scheduled snapshot
