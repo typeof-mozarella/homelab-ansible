@@ -44,17 +44,22 @@
           - vault_test_content.startswith('$ANSIBLE_VAULT;1.1;AES256')
           - "'not-a-real-password' not in vault_test_content"
 
-    - name: Resolve the grafana password through the vault
+    - name: Resolve secrets through the vault
       ansible.builtin.command: >-
         ansible -i {{ vault_test_inventory }} nas01 -m ansible.builtin.debug
-        -a var=monitoring_grafana_admin_password
+        -a var={{ item }}
         --vault-password-file {{ vault_test_password_file }}
       register: vault_test_resolved
       changed_when: false
+      loop:
+        - monitoring_grafana_admin_password
+        - backups_password
 
-    - name: Value came out of the vault
+    - name: Values came out of the vault
       ansible.builtin.assert:
-        that: "'example-only-not-a-real-password' in vault_test_resolved.stdout"
+        that:
+          - "'example-only-not-a-real-password' in vault_test_resolved.results[0].stdout"
+          - "'example-only-not-a-real-restic-password' in vault_test_resolved.results[1].stdout"
 
     - name: Same without the password
       ansible.builtin.command: >-
