@@ -17,7 +17,20 @@
         path: "{{ item }}"
         state: directory
         mode: "0755"
-      loop: [/srv/backup-test, /srv/backup-test/sub, /var/lib/node_exporter/textfile]
+      loop: [/srv/backup-test, /srv/backup-test/sub, /srv/backup-test/thumbs, /var/lib/node_exporter/textfile]
+
+    - name: A cache directory that should be skipped
+      ansible.builtin.copy:
+        dest: "/srv/backup-test/thumbs/{{ item.name }}"
+        content: "{{ item.content }}"
+        mode: "0644"
+      loop:
+        - name: CACHEDIR.TAG
+          content: "Signature: 8a477f597d28d172789f06886806bc55\n"
+        - name: x.jpg
+          content: "not really a jpeg\n"
+      loop_control:
+        label: "{{ item.name }}"
 
     - name: Something to back up
       ansible.builtin.copy:
@@ -99,6 +112,7 @@
         that:
           - "'/srv/backup-test/db.dump' in backup_files"
           - "'/srv/backup-test/sub/c.txt' in backup_files"
+          - "'/srv/backup-test/thumbs/x.jpg' not in backup_files"
 
     - name: Run what restic-check.service runs
       ansible.builtin.shell: sh -c "$(sed -n 's/^ExecStart=//p' /etc/systemd/system/restic-check.service)"
@@ -117,8 +131,8 @@
       ansible.builtin.command: restic-env restore latest --tag scheduled --target /tmp/restore
       changed_when: true
 
-    - name: Restored tree is identical
-      ansible.builtin.command: diff -r /srv/backup-test /tmp/restore/srv/backup-test
+    - name: Restored tree is identical (minus the cache dir)
+      ansible.builtin.command: diff -r -x thumbs /srv/backup-test /tmp/restore/srv/backup-test
       changed_when: false
 
     - name: Metrics file

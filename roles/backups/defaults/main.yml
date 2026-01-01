@@ -19,6 +19,10 @@ backups_paths:
 backups_excludes:
   - /home/*/.cache
   - "*.tmp"
+# skip directories with a CACHEDIR.TAG (thumbnails, build caches, ...)
+backups_exclude_caches: true
+# don't cross into other filesystems below backups_paths (mounted disks, fuse)
+backups_one_file_system: false
 
 # Create the repository on the first run when there is none.
 backups_init_repository: true

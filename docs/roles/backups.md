@@ -38,6 +38,8 @@ sudo restic-env mount /mnt/restic      # browse it, needs fuse
 | `backups_environment` | `{}` | backend credentials (`AWS_ACCESS_KEY_ID`, `B2_ACCOUNT_KEY`, ...), vault too |
 | `backups_paths` | `/etc`, `/home`, `/root` | |
 | `backups_excludes` | `/home/*/.cache`, `*.tmp` | restic exclude patterns |
+| `backups_exclude_caches` | `true` | skip directories with a `CACHEDIR.TAG` |
+| `backups_one_file_system` | `false` | don't descend into other mounts below `backups_paths` |
 | `backups_pre_commands` | `[]` | shell commands run before the backup (database dumps), a failing one fails the run |
 | `backups_schedule` | `*-*-* 03:15:00` | systemd `OnCalendar` |
 | `backups_randomized_delay` | `30min` | so two hosts on one repository don't start at the same second |

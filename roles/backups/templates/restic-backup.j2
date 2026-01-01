@@ -53,6 +53,12 @@ run() {
 {% endfor %}
     restic backup \
         --exclude-file {{ backups_config_dir }}/excludes \
+{% if backups_exclude_caches %}
+        --exclude-caches \
+{% endif %}
+{% if backups_one_file_system %}
+        --one-file-system \
+{% endif %}
         --tag scheduled \
 {% for path in backups_paths %}
         {{ path | quote }} \
