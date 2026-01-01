@@ -48,6 +48,9 @@ EOF
 
 # called as `run || rc=$?`, so set -e is off in here, hence the returns
 run() {
+{% for cmd in backups_pre_commands %}
+    ( {{ cmd }} ) || return
+{% endfor %}
     restic backup \
         --exclude-file {{ backups_config_dir }}/excludes \
         --tag scheduled \

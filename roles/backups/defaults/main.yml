@@ -25,6 +25,11 @@ backups_init_repository: true
 
 backups_config_dir: /etc/restic
 
+# Shell commands run before the backup, in order. Any of them failing fails the
+# run (and nothing is backed up). For dumping databases into a backed up path:
+#   - docker exec paperless-db pg_dump -U paperless paperless > /srv/dumps/paperless.sql
+backups_pre_commands: []
+
 # systemd OnCalendar
 backups_schedule: "*-*-* 03:15:00"
 backups_randomized_delay: 30min

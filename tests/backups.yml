@@ -9,6 +9,8 @@
     backups_repository: /var/backups/restic-test
     backups_password: not-a-real-password
     backups_paths: [/srv/backup-test]
+    backups_pre_commands:
+      - echo "pretend this is pg_dump" > /srv/backup-test/db.dump
   pre_tasks:
     - name: Test data directories
       ansible.builtin.file:
@@ -83,6 +85,20 @@
           - snapshot_tags == ['manual', 'scheduled']
           - snapshots | map(attribute='paths') | unique | list == [['/srv/backup-test']]
         fail_msg: "{{ snapshots | map(attribute='tags') | list | to_json }}"
+
+    - name: Files in the latest snapshot
+      ansible.builtin.command: restic-env ls --json latest --tag scheduled
+      register: backups_ls
+      changed_when: false
+
+    - name: Pre command ran before the backup
+      vars:
+        # first line is the snapshot itself, then one node per line
+        backup_files: "{{ backups_ls.stdout_lines[1:] | map('from_json') | map(attribute='path') | list }}"
+      ansible.builtin.assert:
+        that:
+          - "'/srv/backup-test/db.dump' in backup_files"
+          - "'/srv/backup-test/sub/c.txt' in backup_files"
 
     - name: Run what restic-check.service runs
       ansible.builtin.shell: sh -c "$(sed -n 's/^ExecStart=//p' /etc/systemd/system/restic-check.service)"
