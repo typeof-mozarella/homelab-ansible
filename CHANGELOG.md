@@ -3,6 +3,28 @@
 Notable changes. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow semver-ish (it's a homelab).
 
+## [Unreleased]
+
+### Added
+
+- `backups` role: restic from Debian, nightly backup + `forget --prune` (only the timer's
+  snapshots), weekly `restic check`, pre-backup commands, metrics for the textfile collector.
+- `BackupTooOld` alert.
+- Example `vault.yml` (plain text, placeholders) and a test that encrypts a copy with a
+  throwaway password.
+- Idempotence check: every role's converge runs twice, the second run must not change anything.
+  Locally and in CI.
+
+### Fixed
+
+- apt key check (docker, caddy) accepted a keyring that had the pinned key *and* other keys.
+  It now has to be exactly one primary key, the pinned one.
+- `firewall_ssh_port` follows `sshd_port`; changing only `sshd_port` locked you out.
+- unattended-upgrades: our `Origins-Pattern` was appended to the stock list instead of
+  replacing it.
+- Prometheus, Alertmanager and Grafana weren't restarted when their bind-mounted config changed.
+- The example inventory used `vault_grafana_admin_password` without defining it.
+
 ## [0.2.0] - 2025-11-30
 
 ### Added
