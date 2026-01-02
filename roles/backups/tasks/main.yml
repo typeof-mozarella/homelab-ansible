@@ -4,7 +4,8 @@
     that:
       - backups_repository | length > 0
       - backups_password | length > 0
-    fail_msg: set backups_repository and backups_password (the password in the vault)
+      - backups_password is not match('example-only')
+    fail_msg: set backups_repository and backups_password (the password in the vault, not the example one)
     quiet: true
 
 - name: Install restic

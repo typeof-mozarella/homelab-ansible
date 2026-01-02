@@ -1,8 +1,11 @@
 ---
+# the second one catches a copied example inventory that went out as is
 - name: Grafana admin password is set
   ansible.builtin.assert:
-    that: monitoring_grafana_admin_password | length > 0
-    fail_msg: set monitoring_grafana_admin_password (in the vault)
+    that:
+      - monitoring_grafana_admin_password | length > 0
+      - monitoring_grafana_admin_password is not match('example-only')
+    fail_msg: set monitoring_grafana_admin_password (in the vault), the example placeholder won't do
     quiet: true
 
 - name: Stack directories
