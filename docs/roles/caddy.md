@@ -2,8 +2,9 @@
 
 Caddy from the official apt repo (Cloudsmith) as the reverse proxy in front of everything.
 
-The repo key is pinned the same way as in the docker role (exactly one primary key in the
-downloaded file, the pinned one; the Cloudsmith key has a few subkeys, that's fine):
+The repo key is pinned the same way as in the docker role, both go through
+[`apt_repo`](apt_repo.md) (exactly one primary key in the downloaded file, the pinned one;
+the Cloudsmith key has a few subkeys, that's fine):
 
 ```
 6576 0C51 EDEA 2017 CEA2  CA15 155B 6D79 CA56 EA34   Caddy Web Server <contact@caddyserver.com>

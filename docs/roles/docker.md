@@ -24,6 +24,9 @@ and delete the old file, `get_url` doesn't download over an existing one.
 The source is a deb822 file (`/etc/apt/sources.list.d/docker.sources`) with `Signed-By`
 pointing at that key only, it is not trusted for other repos.
 
+All of this (download, check, source file) is done by the [`apt_repo`](apt_repo.md) role,
+which caddy uses too.
+
 ## Variables
 
 | Variable | Default | Notes |
