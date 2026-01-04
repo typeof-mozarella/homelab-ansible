@@ -1,0 +1,9 @@
+# {{ ansible_managed }}
+Types: deb
+URIs: {{ apt_repo_uris }}
+Suites: {{ apt_repo_suites }}
+Components: {{ apt_repo_components }}
+{% if apt_repo_architectures %}
+Architectures: {{ apt_repo_architectures }}
+{% endif %}
+Signed-By: {{ apt_repo_key_path }}

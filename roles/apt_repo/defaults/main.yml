@@ -1,0 +1,17 @@
+---
+# Not meant to be used on its own: docker and caddy include it with their
+# own values. The docker and caddy roles had the same key check copy-pasted,
+# bug included, so it lives here now.
+
+# file names: /etc/apt/sources.list.d/<name>.sources and the default keyring
+apt_repo_name: ""
+apt_repo_key_url: ""
+# primary key fingerprint, 40 hex chars
+apt_repo_key_fingerprint: ""
+apt_repo_key_path: "/etc/apt/keyrings/{{ apt_repo_name }}.asc"
+
+# deb822 fields
+apt_repo_uris: ""
+apt_repo_suites: ""
+apt_repo_components: main
+apt_repo_architectures: ""

@@ -1,0 +1,72 @@
+---
+- name: Required vars are set
+  ansible.builtin.assert:
+    that:
+      - apt_repo_name | length > 0
+      - apt_repo_key_url | length > 0
+      - apt_repo_key_fingerprint | length > 0
+      - apt_repo_uris | length > 0
+      - apt_repo_suites | length > 0
+    quiet: true
+
+- name: Prerequisites
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - gnupg
+    state: present
+
+- name: Keyring directory
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Download the repo key
+  ansible.builtin.get_url:
+    url: "{{ apt_repo_key_url }}"
+    dest: "{{ apt_repo_key_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Read the keyring
+  ansible.builtin.command: gpg --show-keys --with-colons {{ apt_repo_key_path }}
+  register: apt_repo_key_info
+  changed_when: false
+
+# get_url only checks transport, this is what actually pins the key. apt trusts
+# every key in a Signed-By file, so "the pinned key and something else" is a
+# fail too: exactly one primary key, and it's the pinned one. Subkeys are fine,
+# they're bound to the primary and can't be added without its private key.
+- name: Keyring holds the pinned key and nothing else
+  ansible.builtin.assert:
+    that:
+      - apt_repo_primaries | length == 1
+      - apt_repo_fprs | first == apt_repo_key_fingerprint
+    fail_msg: >-
+      {{ apt_repo_key_path }} should hold exactly one key, {{ apt_repo_key_fingerprint }}.
+      It has {{ apt_repo_primaries | length }} primary key(s), fingerprints: {{ apt_repo_fprs | join(', ') }}.
+      Not adding the repo.
+    quiet: true
+  vars:
+    apt_repo_primaries: "{{ apt_repo_key_info.stdout_lines | select('match', '^(pub|sec):') | list }}"
+    # in --with-colons output the first fpr record belongs to the first pub
+    apt_repo_fprs: "{{ apt_repo_key_info.stdout_lines | select('match', '^fpr:') | map('split', ':') | map(attribute=9) | list }}"
+
+- name: Apt source
+  ansible.builtin.template:
+    src: repo.sources.j2
+    dest: "/etc/apt/sources.list.d/{{ apt_repo_name }}.sources"
+    owner: root
+    group: root
+    mode: "0644"
+  register: apt_repo_source
+
+# not a handler: the role that included us installs from the repo right after
+- name: Refresh the apt cache for the new source  # noqa: no-handler
+  ansible.builtin.apt:
+    update_cache: true
+  when: apt_repo_source is changed

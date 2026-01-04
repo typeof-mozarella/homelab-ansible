@@ -1,0 +1,11 @@
+---
+galaxy_info:
+  author: typeof-mozarella
+  description: Third-party apt repo with a pinned signing key (used by docker and caddy)
+  license: MIT
+  min_ansible_version: "2.16"
+  platforms:
+    - name: Debian
+      versions:
+        - bookworm
+dependencies: []
