@@ -17,6 +17,7 @@ Debian 12, one `site.yml`, roles that are boring on purpose.
 | [`caddy`](docs/roles/caddy.md) | Caddy from the official apt repo, reverse proxy sites |
 | [`monitoring`](docs/roles/monitoring.md) | node_exporter (sha256-pinned release), Prometheus + Alertmanager + Grafana via compose |
 | [`backups`](docs/roles/backups.md) | restic on a systemd timer, forget/prune, weekly check, metrics for node_exporter |
+| [`apt_repo`](docs/roles/apt_repo.md) | helper for docker/caddy: vendor apt repo, key must be exactly the pinned one |
 
 `site.yml` runs the base roles on every host in `homelab`, docker and caddy on
 `docker_hosts`, monitoring everywhere (the stack itself only where
