@@ -6,7 +6,7 @@
 # file names: /etc/apt/sources.list.d/<name>.sources and the default keyring
 apt_repo_name: ""
 apt_repo_key_url: ""
-# primary key fingerprint, 40 hex chars
+# primary key fingerprint, 40 hex chars (spaces and lowercase are fine)
 apt_repo_key_fingerprint: ""
 apt_repo_key_path: "/etc/apt/keyrings/{{ apt_repo_name }}.asc"
 

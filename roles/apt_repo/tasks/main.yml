@@ -45,13 +45,15 @@
   ansible.builtin.assert:
     that:
       - apt_repo_primaries | length == 1
-      - apt_repo_fprs | first == apt_repo_key_fingerprint
+      - apt_repo_fprs | first == apt_repo_pinned
     fail_msg: >-
-      {{ apt_repo_key_path }} should hold exactly one key, {{ apt_repo_key_fingerprint }}.
+      {{ apt_repo_key_path }} should hold exactly one key, {{ apt_repo_pinned }}.
       It has {{ apt_repo_primaries | length }} primary key(s), fingerprints: {{ apt_repo_fprs | join(', ') }}.
       Not adding the repo.
     quiet: true
   vars:
+    # vendors print it in blocks of four ("9DC8 5822 ..."), take it pasted like that
+    apt_repo_pinned: "{{ apt_repo_key_fingerprint | replace(' ', '') | upper }}"
     apt_repo_primaries: "{{ apt_repo_key_info.stdout_lines | select('match', '^(pub|sec):') | list }}"
     # in --with-colons output the first fpr record belongs to the first pub
     apt_repo_fprs: "{{ apt_repo_key_info.stdout_lines | select('match', '^fpr:') | map('split', ':') | map(attribute=9) | list }}"

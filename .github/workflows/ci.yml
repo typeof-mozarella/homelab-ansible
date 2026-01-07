@@ -48,7 +48,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        role: [base, users, sshd, firewall, docker, caddy, monitoring, backups]
+        role: [base, users, sshd, firewall, apt_repo, docker, caddy, monitoring, backups]
     steps:
       - name: System packages
         run: |

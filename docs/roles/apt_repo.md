@@ -22,7 +22,7 @@ What it does:
 |---|---|---|
 | `apt_repo_name` | `""` | file names |
 | `apt_repo_key_url` | `""` | |
-| `apt_repo_key_fingerprint` | `""` | primary key, 40 hex characters |
+| `apt_repo_key_fingerprint` | `""` | primary key, 40 hex characters; spaces and lowercase are fine, so it can be pasted from the vendor's docs |
 | `apt_repo_key_path` | `/etc/apt/keyrings/<name>.asc` | |
 | `apt_repo_uris` / `apt_repo_suites` / `apt_repo_components` | | deb822 fields, components default to `main` |
 | `apt_repo_architectures` | `""` | left out of the source when empty |
@@ -47,5 +47,9 @@ the new fingerprint, update the variable and delete the old keyring file.
 
 ## Test
 
-Through the docker and caddy tests: both run their role with a wrong fingerprint and with
-the vendor key plus a throwaway key in one file, and expect both to fail.
+`tests/apt_repo.yml` adds docker's repo with the fingerprint written in blocks of four and
+in lowercase, then checks the source file and that `apt-cache policy` sees the repo.
+
+The failure cases go through the docker and caddy tests: both run their role with a wrong
+fingerprint and with the vendor key plus a throwaway key in one file, and expect both to
+fail.

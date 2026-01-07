@@ -1,0 +1,45 @@
+---
+- name: Prepare
+  ansible.builtin.import_playbook: prepare.yml
+
+# docker's repo as the guinea pig, with the fingerprint pasted the way their
+# docs print it: blocks of four, plus lowercase for good measure
+- name: Converge apt_repo
+  hosts: all
+  tags: [converge]
+  roles:
+    - role: apt_repo
+      vars:
+        apt_repo_name: docker
+        apt_repo_key_url: https://download.docker.com/linux/debian/gpg
+        apt_repo_key_fingerprint: "9dc8 5822 9fc7 dd38 854a  e2d8 8d81 803c 0ebf cd88"
+        apt_repo_uris: https://download.docker.com/linux/debian
+        apt_repo_suites: "{{ ansible_facts['distribution_release'] }}"
+        apt_repo_components: stable
+
+- name: Verify apt_repo
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read the source file
+      ansible.builtin.slurp:
+        src: /etc/apt/sources.list.d/docker.sources
+      register: apt_repo_sources
+
+    - name: Signed by that keyring and nothing else
+      vars:
+        sources: "{{ apt_repo_sources.content | b64decode }}"
+      ansible.builtin.assert:
+        that:
+          - "'Signed-By: /etc/apt/keyrings/docker.asc' in sources"
+          - "'Architectures:' not in sources"
+
+    # the cache refresh in the role is what makes this work without update_cache
+    - name: Apt knows the repo
+      ansible.builtin.command: apt-cache policy docker-ce
+      register: apt_repo_policy
+      changed_when: false
+
+    - name: Candidate comes from download.docker.com
+      ansible.builtin.assert:
+        that: "'download.docker.com' in apt_repo_policy.stdout"
