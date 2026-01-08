@@ -8,6 +8,21 @@
     fail_msg: set backups_repository and backups_password (the password in the vault, not the example one)
     quiet: true
 
+- name: Is the backup disk mounted
+  ansible.builtin.command: mountpoint -q {{ backups_require_mountpoint }}
+  register: backups_mounted
+  changed_when: false
+  failed_when: false
+  when: backups_require_mountpoint | length > 0
+
+# before anything is written, so a failed run leaves the old config alone
+- name: Backup disk is mounted
+  ansible.builtin.assert:
+    that: backups_mounted.rc == 0
+    fail_msg: "{{ backups_require_mountpoint }} is not mounted, not touching the repository"
+    quiet: true
+  when: backups_require_mountpoint | length > 0
+
 - name: Install restic
   ansible.builtin.apt:
     name: "{{ backups_packages }}"

@@ -48,6 +48,12 @@ EOF
 
 # called as `run || rc=$?`, so set -e is off in here, hence the returns
 run() {
+{% if backups_require_mountpoint %}
+    if ! mountpoint -q {{ backups_require_mountpoint | quote }}; then
+        echo "{{ backups_require_mountpoint }} is not mounted" >&2
+        return 1
+    fi
+{% endif %}
 {% for cmd in backups_pre_commands %}
     ( {{ cmd }} ) || return
 {% endfor %}

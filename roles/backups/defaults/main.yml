@@ -6,6 +6,10 @@ backups_packages:
 
 # Anything restic understands: /mnt/usb/restic, sftp:backup@192.0.2.10:/srv/restic/vps01, ...
 backups_repository: ""
+# For repositories on a removable disk: refuse to do anything (init included)
+# unless this path is a mountpoint. Otherwise an unplugged disk means a fresh
+# repository on the root filesystem under the empty mount directory.
+backups_require_mountpoint: ""
 # From the vault. Keep a copy that is not on this machine, without it the
 # repository is just noise.
 backups_password: ""

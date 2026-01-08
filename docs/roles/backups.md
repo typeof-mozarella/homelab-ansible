@@ -35,6 +35,7 @@ sudo restic-env mount /mnt/restic      # browse it, needs fuse
 |---|---|---|
 | `backups_repository` | `""` | **required**, anything restic takes: `/mnt/backup/restic`, `sftp:user@host:/path`, ... |
 | `backups_password` | `""` | **required**, from the vault |
+| `backups_require_mountpoint` | `""` | e.g. `/mnt/backup`: do nothing (no init, no backup) unless it's mounted |
 | `backups_environment` | `{}` | backend credentials (`AWS_ACCESS_KEY_ID`, `B2_ACCOUNT_KEY`, ...), vault too |
 | `backups_paths` | `/etc`, `/home`, `/root` | |
 | `backups_excludes` | `/home/*/.cache`, `*.tmp` | restic exclude patterns |

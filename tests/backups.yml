@@ -9,6 +9,8 @@
     backups_repository: /var/backups/restic-test
     backups_password: not-a-real-password
     backups_paths: [/srv/backup-test]
+    # always a mountpoint, this just gets the check rendered and run
+    backups_require_mountpoint: /
     backups_pre_commands:
       - echo "pretend this is pg_dump" > /srv/backup-test/db.dump
   pre_tasks:
@@ -188,3 +190,36 @@
           - "'restic_backup_last_exit_code 0' not in after"
           - after is search('restic_backup_last_exit_code [1-9]')
           - (after | regex_search(success_re)) == (before | regex_search(success_re))
+
+    - name: Empty mount directory, nothing mounted on it
+      ansible.builtin.file:
+        path: /mnt/backup-disk
+        state: directory
+        mode: "0755"
+
+    - name: Disk not mounted
+      block:
+        - name: Run the role against the unmounted disk
+          ansible.builtin.include_role:
+            name: backups
+          vars:
+            backups_repository: /mnt/backup-disk/restic
+            backups_password: not-a-real-password
+            backups_require_mountpoint: /mnt/backup-disk
+
+        - name: Should not get here
+          ansible.builtin.fail:
+            msg: role ran with the backup disk missing
+      rescue:
+        - name: Refused because of the mount
+          ansible.builtin.assert:
+            that: "'is not mounted' in ansible_failed_result.msg"
+
+    - name: Look for a repository on the root fs
+      ansible.builtin.stat:
+        path: /mnt/backup-disk/restic
+      register: backups_stray_repo
+
+    - name: Nothing was created there
+      ansible.builtin.assert:
+        that: not backups_stray_repo.stat.exists

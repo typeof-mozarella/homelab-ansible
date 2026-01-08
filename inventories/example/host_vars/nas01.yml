@@ -18,6 +18,7 @@ monitoring_node_targets:
 
 # usb disk, mounted by fstab with nofail
 backups_repository: /mnt/backup/restic/nas01
+backups_require_mountpoint: /mnt/backup
 backups_paths:
   - /etc
   - /home
