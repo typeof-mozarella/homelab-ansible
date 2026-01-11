@@ -11,6 +11,9 @@
     backups_paths: [/srv/backup-test]
     # always a mountpoint, this just gets the check rendered and run
     backups_require_mountpoint: /
+    # nothing restic reads, just checking the quoting survives being sourced
+    backups_environment:
+      HOMELAB_TEST_VALUE: it's "quoted" $NOT_EXPANDED and spaced
     backups_pre_commands:
       - echo "pretend this is pg_dump" > /srv/backup-test/db.dump
   pre_tasks:
@@ -55,6 +58,16 @@
     - name: Debian's restic
       ansible.builtin.assert:
         that: backups_version.stdout is match('restic 0\\.')
+
+    - name: Source the env file like the scripts do
+      ansible.builtin.shell: set -a; . /etc/restic/restic.env; printf '%s' "$HOMELAB_TEST_VALUE"
+      register: backups_env_value
+      changed_when: false
+
+    - name: Env value came through untouched
+      ansible.builtin.assert:
+        that: backups_env_value.stdout == 'it\'s "quoted" $NOT_EXPANDED and spaced'
+        fail_msg: "{{ backups_env_value.stdout }}"
 
     - name: Script parses
       ansible.builtin.command: bash -n /usr/local/sbin/restic-backup
