@@ -67,6 +67,8 @@ snapshot you made by hand before an upgrade stays until you forget it yourself.
 | `restic_backup_last_success_timestamp_seconds` | end of the last successful run, kept when a run fails |
 | `restic_backup_last_exit_code` | `0` is good |
 | `restic_backup_duration_seconds` | |
+| `restic_backup_added_bytes` | from restic's json summary, what the last backup added to the repository |
+| `restic_backup_files_new` / `restic_backup_files_changed` | same |
 
 The monitoring role has a `BackupTooOld` alert on the success timestamp (36 hours). A
 failed run also leaves `restic-backup.service` failed, which `SystemdUnitFailed` catches.

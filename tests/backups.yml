@@ -158,6 +158,9 @@
         that:
           - "'restic_backup_last_exit_code 0' in metrics"
           - metrics is search('restic_backup_last_success_timestamp_seconds [0-9]+')
+          # second run, nothing new since the first
+          - "'restic_backup_files_new 0' in metrics"
+          - metrics is search('restic_backup_added_bytes [0-9]+')
 
     # the repository disappears (usb disk unplugged), the run has to fail and
     # the success timestamp must stay where it was

@@ -3,6 +3,7 @@
 # distro mirror and unattended-upgrades patches it with everything else.
 backups_packages:
   - restic
+  - jq    # the backup script reads restic's json summary
 
 # Anything restic understands: /mnt/usb/restic, sftp:backup@192.0.2.10:/srv/restic/vps01, ...
 backups_repository: ""
