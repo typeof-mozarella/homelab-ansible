@@ -1,5 +1,6 @@
 ---
-# TODO: check which of these docker cares about
+# None of these get in docker's way: dockerd turns on ip_forward itself when it
+# starts and doesn't care about redirects.
 - name: Kernel parameters
   ansible.posix.sysctl:
     name: "{{ item.key }}"
