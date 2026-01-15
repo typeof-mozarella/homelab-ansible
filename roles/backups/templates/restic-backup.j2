@@ -70,7 +70,7 @@ run() {
     ( {{ cmd }} ) || return
 {% endfor %}
     # --json --quiet: no progress lines, only the summary at the end
-    out=$(restic backup --json --quiet \
+    out=$(restic backup --json --quiet --compression max \
         --exclude-file {{ backups_config_dir }}/excludes \
 {% if backups_exclude_caches %}
         --exclude-caches \
