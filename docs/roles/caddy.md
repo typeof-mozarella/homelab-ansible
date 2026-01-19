@@ -40,4 +40,4 @@ caddy_sites:
 
 `tests/caddy.yml` renders two sites, runs `caddy validate`, then `caddy adapt` and checks
 that both hostnames ended up in the routes. Like the docker test it also runs the role with
-a wrong fingerprint and with an extra key in the keyring and expects both to fail.
+a wrong fingerprint and expects it to fail.

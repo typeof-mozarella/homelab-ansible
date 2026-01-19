@@ -50,6 +50,7 @@ the new fingerprint, update the variable and delete the old keyring file.
 `tests/apt_repo.yml` adds docker's repo with the fingerprint written in blocks of four and
 in lowercase, then checks the source file and that `apt-cache policy` sees the repo.
 
-The failure cases go through the docker and caddy tests: both run their role with a wrong
-fingerprint and with the vendor key plus a throwaway key in one file, and expect both to
-fail.
+Then the failure cases: the role runs again with a wrong fingerprint and with docker's key
+plus a throwaway ed25519 key in one file (served over `file://`). Both have to fail before
+a source file is written. The docker and caddy tests only keep the wrong-fingerprint case,
+to check that their variables make it through.

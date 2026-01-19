@@ -43,3 +43,81 @@
     - name: Candidate comes from download.docker.com
       ansible.builtin.assert:
         that: "'download.docker.com' in apt_repo_policy.stdout"
+
+# the failure cases, with docker's settings. The role is included again with
+# the bad input and has to stop before it writes a source file.
+- name: Verify apt_repo refuses bad keys
+  hosts: all
+  gather_facts: true
+  vars:
+    apt_repo_test_vars: &docker_repo
+      apt_repo_name: docker-test
+      apt_repo_key_url: https://download.docker.com/linux/debian/gpg
+      apt_repo_key_fingerprint: 9DC858229FC7DD38854AE2D88D81803C0EBFCD88
+      apt_repo_uris: https://download.docker.com/linux/debian
+      apt_repo_suites: "{{ ansible_facts['distribution_release'] }}"
+      apt_repo_components: stable
+  tasks:
+    - name: Wrong fingerprint
+      block:
+        - name: Run the role with a bogus fingerprint
+          ansible.builtin.include_role:
+            name: apt_repo
+          vars:
+            <<: *docker_repo
+            apt_repo_key_fingerprint: "0000000000000000000000000000000000000000"
+
+        - name: Should not get here
+          ansible.builtin.fail:
+            msg: role accepted a key with the wrong fingerprint
+      rescue:
+        - name: Refused for the right reason
+          ansible.builtin.assert:
+            that: "'Not adding the repo' in ansible_failed_result.msg"
+
+    # docker's real key with a second one appended. The first version of the
+    # check only looked for the fingerprint somewhere in the file and took this.
+    - name: Throwaway gpg home
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: .gnupg
+      register: apt_repo_test_gnupg
+
+    - name: Docker's key plus one that isn't
+      ansible.builtin.shell: |
+        set -e
+        export GNUPGHOME={{ apt_repo_test_gnupg.path }}
+        gpg --batch --passphrase '' --quick-gen-key 'Not Docker <nobody@example.invalid>' ed25519 sign never
+        cat /etc/apt/keyrings/docker.asc > /tmp/docker-plus-one.asc
+        gpg --armor --export nobody@example.invalid >> /tmp/docker-plus-one.asc
+        gpgconf --kill gpg-agent
+      changed_when: true
+
+    - name: Extra key in the keyring
+      block:
+        - name: Run the role with the doctored keyring
+          ansible.builtin.include_role:
+            name: apt_repo
+          vars:
+            <<: *docker_repo
+            apt_repo_key_url: file:///tmp/docker-plus-one.asc
+            apt_repo_key_path: /tmp/docker-plus-one-keyring.asc
+
+        - name: Should not get here
+          ansible.builtin.fail:
+            msg: role accepted a keyring with an extra key
+      rescue:
+        - name: Refused for the right reason
+          ansible.builtin.assert:
+            that:
+              - "'Not adding the repo' in ansible_failed_result.msg"
+              - "'2 primary key(s)' in ansible_failed_result.msg"
+
+    - name: Look for the test source file
+      ansible.builtin.stat:
+        path: /etc/apt/sources.list.d/docker-test.sources
+      register: apt_repo_test_source
+
+    - name: Never written
+      ansible.builtin.assert:
+        that: not apt_repo_test_source.stat.exists

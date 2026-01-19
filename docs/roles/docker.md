@@ -48,5 +48,5 @@ which caddy uses too.
 ## Test
 
 `tests/docker.yml` installs everything, runs `docker --version`, `docker compose version`,
-`dockerd --validate`, and runs the role twice more to check that it refuses: once with a
-wrong fingerprint, once with docker's key plus a throwaway key in the same file. There is no daemon in the test container, nothing is started.
+`dockerd --validate`, and runs the role once more with a wrong fingerprint to check that it
+refuses. The extra-key case is in the `apt_repo` test. There is no daemon in the test container, nothing is started.
