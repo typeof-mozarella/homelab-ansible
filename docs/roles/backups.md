@@ -73,6 +73,31 @@ snapshot you made by hand before an upgrade stays until you forget it yourself.
 The monitoring role has a `BackupTooOld` alert on the success timestamp (36 hours). A
 failed run also leaves `restic-backup.service` failed, which `SystemdUnitFailed` catches.
 
+## sftp repositories
+
+vps01 backs up to the nas over wireguard (`sftp:restic@10.8.0.2:...`). The role doesn't
+set up the ssh side:
+
+- root on the backed up host needs a key that the target's `restic` user accepts (an
+  `authorized_keys` line with `restrict` is enough for sftp);
+- the target's host key has to be in root's `known_hosts` before the first run, otherwise
+  ssh asks and restic gives up. `sudo ssh restic@10.8.0.2` once and say yes.
+
+The repository check in the role fails on anything except "no repository there", so a
+missing key or host key shows up when the role runs, not at 3 in the morning.
+
+## Restoring a whole host
+
+Roughly what I'd do after a dead disk:
+
+1. reinstall Debian, run `site.yml` (the backups role sees the existing repository and
+   leaves it alone, `restic init` only happens when there is none);
+2. `sudo restic-env snapshots --host <old hostname>` to find the snapshot;
+3. restore into a scratch directory, not over `/`:
+   `sudo restic-env restore <id> --target /srv/restore`;
+4. copy back what's needed (`/srv`, `/home`, bits of `/etc`), the rest comes from ansible
+   anyway.
+
 ## The password
 
 Without the repository password the backup is useless. It's in the vault, and it should
