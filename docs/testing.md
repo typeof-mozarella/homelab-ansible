@@ -12,8 +12,26 @@ After that `tests/idempotence.sh <role>` runs the converge play a second time
 changed. A role that changes something on every run makes `--check --diff` useless, so
 this is part of the test like everything else.
 
+If the converge play isn't tagged, the second run does nothing and `changed=0` means
+nothing, so the script also fails when nothing but fact gathering ran.
+
 The target is the container the tests run in (`tests/inventory`, connection local), as
 root. **Don't run them on a real machine.**
+
+## The tests
+
+| File | What it checks |
+|---|---|
+| `tests/base.yml` | merged apt config (only our unattended-upgrades origins), timezone, chrony, sysctl drop-in |
+| `tests/users.yml` | accounts, shells, groups, authorized keys, `visudo -c` |
+| `tests/sshd.yml` | effective config from `sshd -T` |
+| `tests/firewall.yml` | rendered ruleset, ssh port taken from `sshd_port`, `nft -c` |
+| `tests/apt_repo.yml` | docker's repo with a pasted fingerprint; wrong fingerprint and extra key are refused |
+| `tests/docker.yml` | docker cli/compose/buildx, docker group, `dockerd --validate` |
+| `tests/caddy.yml` | `caddy validate` / `caddy adapt` on two sites |
+| `tests/monitoring.yml` | node_exporter scraped by hand, `systemd-analyze`, promtool/amtool, alert rule unit tests |
+| `tests/backups.yml` | real backups into a local repository, forget policy, check, restore + diff, metrics, failure path, unmounted disk |
+| `tests/vault.yml` | example inventory encrypted with a throwaway password (not a role test, no root needed, no idempotence run) |
 
 ## Running
 
@@ -36,7 +54,8 @@ ansible-playbook -i tests/inventory -c local tests/<role>.yml
 tests/idempotence.sh <role>        # same container, after the line above
 ```
 
-CI (`.github/workflows/ci.yml`) does exactly this, one job per role.
+CI (`.github/workflows/ci.yml`) does exactly this, one job per role; the vault test runs
+in the lint job.
 
 ## What doesn't get tested
 
@@ -48,7 +67,9 @@ There is no systemd and no `CAP_NET_ADMIN`/`CAP_SYS_ADMIN` in the container, so:
   `nft -c` trick);
 - sysctl values are written but not applied;
 - the monitoring stack is rendered and validated but not started, there's no docker
-  daemon.
+  daemon, so the restart handlers are only notified, never run;
+- backup timers aren't started. The test runs the script and the check command by hand
+  instead, against a local repository (no sftp server in there).
 
-Roles do download what a real server would: Debian packages, download.docker.com, the
-Caddy repo and the prometheus release tarballs (sha256 pinned).
+Roles do download what a real server would: Debian packages (restic included),
+download.docker.com, the Caddy repo and the prometheus release tarballs (sha256 pinned).
