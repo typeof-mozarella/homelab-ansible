@@ -17,7 +17,18 @@ trap 'rm -f "$log"' EXIT
 ansible-playbook -i tests/inventory -c local --tags converge "tests/$role.yml" | tee "$log"
 
 # testhost : ok=12 changed=0 unreachable=0 failed=0 ...
-if ! grep -Eq '^testhost +: ok=[0-9]+ +changed=0 +unreachable=0 +failed=0 ' "$log"; then
+recap=$(grep -E '^testhost +: ok=' "$log" || true)
+ok=$(sed -nE 's/^testhost +: ok=([0-9]+) .*/\1/p' <<<"$recap")
+
+# without the tag nothing but fact gathering runs (or not even that), and
+# "changed=0" would be true and useless
+if [ "${ok:-0}" -le 1 ]; then
+    echo >&2
+    echo "$role: the second run didn't do anything, is the converge play tagged 'converge'?" >&2
+    exit 1
+fi
+
+if ! grep -Eq 'changed=0 +unreachable=0 +failed=0 ' <<<"$recap"; then
     echo >&2
     echo "$role is not idempotent, changed on the second run:" >&2
     awk '/^(TASK|RUNNING HANDLER) \[/ { task = $0; sub(/ \*+$/, "", task) }
