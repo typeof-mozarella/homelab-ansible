@@ -8,12 +8,21 @@ versions follow semver-ish (it's a homelab).
 ### Added
 
 - `backups` role: restic from Debian, nightly backup + `forget --prune` (only the timer's
-  snapshots), weekly `restic check`, pre-backup commands, metrics for the textfile collector.
+  snapshots), weekly `restic check`, pre-backup commands, `CACHEDIR.TAG` excludes,
+  `backups_require_mountpoint` for repositories on a removable disk, metrics for the
+  textfile collector (last success, exit code, duration, bytes added, new/changed files).
 - `BackupTooOld` alert.
+- `apt_repo` role: the vendor repo + pinned key logic that docker and caddy had twice.
+  The fingerprint can be pasted with spaces and in lowercase.
 - Example `vault.yml` (plain text, placeholders) and a test that encrypts a copy with a
-  throwaway password.
+  throwaway password. `docs/secrets.md`.
 - Idempotence check: every role's converge runs twice, the second run must not change anything.
-  Locally and in CI.
+  Locally and in CI. It also fails when the second run didn't run anything.
+- The monitoring and backups roles refuse the example placeholder passwords.
+
+### Changed
+
+- The bad key test cases (wrong fingerprint, extra key) moved to `tests/apt_repo.yml`.
 
 ### Fixed
 
