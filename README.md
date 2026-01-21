@@ -65,6 +65,8 @@ site.yml
 inventories/example/     hosts.yml, group_vars/, host_vars/ (fictional hosts)
 roles/<role>/            defaults, tasks, handlers, templates
 tests/<role>.yml         converge + verify per role
+tests/idempotence.sh     second converge, must report changed=0
+tests/vault.yml          example inventory through a throwaway vault password
 docs/                    one page per role, testing, secrets
 ```
 
@@ -76,13 +78,14 @@ inside a throwaway Debian 12 container that is the target itself
 
 ```sh
 ansible-playbook -i tests/inventory -c local tests/monitoring.yml
+tests/idempotence.sh monitoring
 ```
 
 Don't run these on a machine you care about, they install packages and
 rewrite `/etc`. What is and isn't covered is in [docs/testing.md](docs/testing.md).
-CI runs yamllint, ansible-lint (production profile), a syntax check,
-every role's converge test and then the same converge again, which must not
-change anything (`tests/idempotence.sh`).
+CI runs yamllint, ansible-lint (production profile), a syntax check, the
+vault test, every role's converge test and then the same converge again,
+which must not change anything (`tests/idempotence.sh`).
 
 ## License
 
