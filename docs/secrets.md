@@ -11,6 +11,19 @@ monitoring_grafana_admin_password: "{{ vault_grafana_admin_password }}"
 
 That way `grep -r vault_grafana` shows where a secret is used without decrypting anything.
 
+What's in there at the moment:
+
+| Variable | Used by |
+|---|---|
+| `vault_grafana_admin_password` | `monitoring_grafana_admin_password` (nas01) |
+| `vault_restic_password` | `backups_password` (all `backup_hosts`) |
+
+Both roles refuse to run with the `example-only-...` placeholders, in case a copied
+example inventory goes out unchanged.
+
+The restic password is the one that really matters: lose it and the backups are noise.
+It needs a copy that doesn't live on any of these machines.
+
 ## The example
 
 `inventories/example/group_vars/homelab/vault.yml` is **plain text** with placeholder
@@ -52,7 +65,8 @@ the vault is useless without it.
 encrypts the copy's `vault.yml` with it and checks that:
 
 - the file really starts with `$ANSIBLE_VAULT;1.1;AES256` and the placeholder is gone;
-- `monitoring_grafana_admin_password` for nas01 resolves through the vault with the password;
+- `monitoring_grafana_admin_password` and `backups_password` for nas01 resolve through the
+  vault with the password;
 - without the password ansible refuses (`no vault secrets found`).
 
 The password only ever exists in `/tmp` of the test container. It doesn't need root:
