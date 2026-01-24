@@ -50,6 +50,8 @@ sudo restic-env mount /mnt/restic      # browse it, needs fuse
 | `backups_init_repository` | `true` | run `restic init` when there is no repository yet |
 | `backups_textfile_dir` | `/var/lib/node_exporter/textfile` | where the metrics go, skipped if it doesn't exist |
 | `backups_manage_timers` | systemd present | enable/start the timers |
+| `backups_packages` | `restic`, `jq` | |
+| `backups_config_dir` | `/etc/restic` | password, env file, excludes |
 
 ## Forget and prune
 

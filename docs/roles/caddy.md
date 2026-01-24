@@ -17,6 +17,8 @@ the Cloudsmith key has a few subkeys, that's fine):
 | `caddy_email` | `""` | ACME account email |
 | `caddy_sites` | `[]` | see below |
 | `caddy_extra_config` | `""` | appended to the Caddyfile verbatim |
+| `caddy_apt_repo_url` / `caddy_apt_key_url` | Cloudsmith `caddy/stable` | |
+| `caddy_apt_key_path` | `/etc/apt/keyrings/caddy-stable.asc` | |
 | `caddy_apt_key_fingerprint` | `65760C51EDEA2017CEA2CA15155B6D79CA56EA34` | |
 | `caddy_manage_service` | systemd present | |
 

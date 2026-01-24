@@ -32,6 +32,8 @@ which caddy uses too.
 | Variable | Default | Notes |
 |---|---|---|
 | `docker_apt_repo_url` | `https://download.docker.com/linux/<distro>` | |
+| `docker_apt_key_url` | `<repo url>/gpg` | |
+| `docker_apt_key_path` | `/etc/apt/keyrings/docker.asc` | |
 | `docker_apt_key_fingerprint` | `9DC858229FC7DD38854AE2D88D81803C0EBFCD88` | |
 | `docker_packages` | docker-ce, cli, containerd.io, buildx, compose | |
 | `docker_daemon_options` | `log-driver: local`, `max-size: 10m`, `live-restore: true` | dumped to `/etc/docker/daemon.json`, checked with `dockerd --validate` |
