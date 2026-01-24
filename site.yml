@@ -28,6 +28,8 @@
     - role: monitoring
       tags: [monitoring]
 
+# last on purpose: the backup script writes its metrics into node_exporter's
+# textfile directory, which only exists once the monitoring role has run
 - name: Backups
   hosts: backup_hosts
   become: true
