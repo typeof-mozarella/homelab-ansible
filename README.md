@@ -87,6 +87,13 @@ CI runs yamllint, ansible-lint (production profile), a syntax check, the
 vault test, every role's converge test and then the same converge again,
 which must not change anything (`tests/idempotence.sh`).
 
+## Not done (yet)
+
+- no Grafana dashboards are provisioned, only the datasource;
+- wireguard between the vps and home is set up by hand;
+- the restic repositories have no offsite copy, the nas's usb disk is the only one;
+- Debian 12 only, nothing has been tried on trixie.
+
 ## License
 
 [MIT](LICENSE)
