@@ -3,7 +3,7 @@
 Notable changes. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow semver-ish (it's a homelab).
 
-## [Unreleased]
+## [0.3.0] - 2026-01-30
 
 ### Added
 
@@ -66,5 +66,6 @@ versions follow semver-ish (it's a homelab).
 - Converge + verify playbooks for every role, run in a throwaway container.
 - yamllint and ansible-lint (production profile) configs.
 
+[0.3.0]: https://github.com/typeof-mozarella/homelab-ansible/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/typeof-mozarella/homelab-ansible/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/typeof-mozarella/homelab-ansible/releases/tag/v0.1.0
